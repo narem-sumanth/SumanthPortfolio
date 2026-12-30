@@ -39,20 +39,12 @@ doesn't apply here. Instead, the app is one Next.js project with internal
 module boundaries that mirror the intended separation:
 
 - `app/` — routing only: root layout, the portfolio page, route handlers, robots/sitemap.
-  Nothing else lives here — no `components/`, no `lib/`.
-- `features/<name>/` — every concern the app has, each in its own module
-  with its own `components/` and/or `lib/` and one `index.ts` barrel as its
-  public API: `shell` (chrome, theme, command palette, analytics — app-wide
-  infra, not a route), `home` (the landing page sections), `chat` (the AI chat side panel: fab, panel shell,
-  message list, input, streaming hook, local persistence).
-- Nothing outside a feature reaches into its `components/`/`lib/` directly —
-  cross-feature and app-level code imports only the barrel
-  (`@/features/chat`, not `@/features/chat/components/chat-fab`). ESLint's
-  `no-restricted-imports` enforces this.
-
-If this project ever needs genuine independent deployability (e.g. a second
-team owns the chat surface), these folders are already the seam to split
-along.
+- `components/` — all React components, grouped by area: `ui` (primitives),
+  `layout` (theme, command palette), `home` (landing page sections), `chat`
+  (the side panel).
+- `lib/` — everything else: portfolio data access, the chat pipeline, LLM
+  providers, retrieval sources, contact handling, small helpers.
+- `types/` — shared domain and API types.
 
 ## Why there is no monorepo or separate backend
 
@@ -72,15 +64,16 @@ Everything now runs in the Next.js app:
 - **Chat and contact** genuinely need a server at request time (secrets,
   streaming, rate limits), so they are route handlers under `app/api`.
 
-## Server layering
+## Server code
 
 ```
-app/api/*/route.ts     HTTP only: rate limit, parse, validate, respond
-server/services/       business logic (chat pipeline, LLM providers, retrieval, contact)
-server/repositories/   data access — the only place that reads data/*.json
-server/http/           rate limiting and body parsing shared by route handlers
-server/config/         env validation (zod)
-server/utils/          logger
+app/api/*/route.ts   HTTP only: rate limit, parse, validate, respond
+lib/portfolio.ts     the only place that reads data/*.json
+lib/chat/            chat pipeline, tools, system prompt
+lib/llm/             LLM providers
+lib/retrieval/       sources the chat can search
+lib/contact.ts       contact validation, honeypot, webhook
+lib/env.ts           env validation (zod)
 ```
 
 Modules that touch env or data import `server-only`, so pulling one into a
@@ -104,21 +97,21 @@ flowchart LR
 ```
 
 - **No vector database.** The corpus is a personal portfolio — a few dozen
-  documents. `SearchProvider` (`server/services/retrieval/search.provider.ts`)
+  documents. `SearchProvider` (`lib/retrieval/search.ts`)
   is a keyword/topic scorer today; it's an interface specifically so
   embeddings can be swapped in later without touching callers.
 - **Source priority**: explicit portfolio data (`data/*`) > GitHub > live
-  project URLs. See `data/sources/README.md`.
+  project URLs. See `data/README.md`.
 - **Prompt injection mitigation**: everything retrieved from GitHub READMEs
   or fetched web pages is wrapped in `<context>` and explicitly labeled as
-  reference data, not instructions (`services/chat/system-prompt.ts`, rule 7).
+  reference data, not instructions (`lib/chat/system-prompt.ts`, rule 7).
 - **Contact is never AI-initiated.** The pipeline can only emit a
   `show_contact_form` action; the actual `createContactRequest` call happens
   only when a human submits the rendered form.
 
 ## LLM provider abstraction
 
-`LLMProvider` (`services/chat/providers/llm-provider.ts`) has exactly one method:
+`LLMProvider` (`lib/llm/types.ts`) has exactly one method:
 `streamCompletion(messages): AsyncGenerator<string>`. Two implementations:
 
 - `NvidiaProvider` — OpenAI-compatible streaming against
@@ -128,13 +121,13 @@ flowchart LR
   configured, so the app is fully demoable without any account.
 
 Swapping to a different OpenAI-compatible provider means writing one new
-class and changing `services/chat/providers/index.ts` — nothing else in the codebase changes.
+class and changing `lib/llm/index.ts` — nothing else in the codebase changes.
 
 ## Data model
 
 Structured content lives under `data/` as JSON (experience, projects, skills,
 education, certifications, profile). It's imported at build time
-(`server/repositories/portfolio.repository.ts`) — no database, because the dataset is
+(`lib/portfolio.ts`) — no database, because the dataset is
 small, static, and version-controlled by design (see spec principle: don't
 overengineer). Editing the portfolio means editing these files, not the code.
 

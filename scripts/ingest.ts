@@ -3,7 +3,7 @@
  * to if a live GitHub API call fails or is rate-limited at request time.
  * Deliberately standalone (no cross-package imports) — this is offline
  * ingestion, separate from the request-time retrieval path in
- * server/services/retrieval/github.source.ts.
+ * lib/retrieval/github.ts.
  *
  * Usage: pnpm ingest
  */

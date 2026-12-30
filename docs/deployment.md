@@ -32,7 +32,7 @@ docker compose up --build   # http://localhost:3002
 [standalone output](https://nextjs.org/docs/pages/api-reference/next-config-js/output),
 so the runtime image holds only the traced server bundle and static assets. Pass
 `--build-arg NEXT_PUBLIC_SITE_URL=https://your.site` for correct OpenGraph and
-sitemap URLs. For Kubernetes, see `infra/k8s/README.md`.
+sitemap URLs. For Kubernetes, see `k8s/README.md`.
 
 ## Environment checklist
 

@@ -9,7 +9,7 @@ export interface ActivityStep {
 
 /**
  * Renders the real, in-progress pipeline steps of a chat turn (see
- * server/services/chat/chat-pipeline.service.ts) — never a fake "Thinking..." spinner.
+ * lib/chat/pipeline.ts) — never a fake "Thinking..." spinner.
  */
 export function ActivityIndicator({ steps, className }: { steps: ActivityStep[]; className?: string }) {
   if (steps.length === 0) return null;

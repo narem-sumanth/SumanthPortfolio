@@ -4,7 +4,7 @@
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
@@ -17,12 +17,12 @@ This file provides mandatory instructions for any AI agent working on this codeb
 1. **Read before write** — Always read relevant files before making changes. Use `grep`/`glob` to understand existing patterns.
 2. **Follow existing conventions** — Mimic code style, naming, imports, and patterns already in the codebase.
 3. **Minimal changes** — Make the smallest change necessary. Don't refactor unrelated code.
-4. **Verify after changes** — Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` after modifications.
-5. **Never read `.env` files** — Agents are blocked from reading environment files. Use `.env.example` as reference only. Server env vars are validated via Zod (`server/config/env.ts`).
+4. **Verify after changes** — Run `pnpm lint`, `pnpm typecheck`, and `pnpm build` after modifications.
+5. **Never read `.env` files** — Agents are blocked from reading environment files. Use `.env.example` as reference only. Server env vars are validated via Zod (`lib/env.ts`).
 
 ## Design Principles
 
-- **Separation of Concerns** — Layered architecture: route handlers → services → repositories
+- **Separation of Concerns** — Route handlers stay thin; logic lives in `lib/`, UI in `components/`
 - **Type Safety First** — Shared types in `types/` as single source of truth
 - **Content-Driven** — All portfolio content in `data/` (JSON), never hardcoded
 - **Server-First Rendering** — Prefer React Server Components; minimize client components
@@ -36,34 +36,22 @@ This file provides mandatory instructions for any AI agent working on this codeb
 A single Next.js (App Router) project. Import with the `@/*` alias from the repo root.
 
 ```
-app/                        # Routing ONLY — no components/, no lib/
-├── layout.tsx, page.tsx, metadata.ts, robots.ts, sitemap.ts
-├── globals.css             # Imports tokens.css (design tokens) and theme.css (Tailwind theme)
-└── api/                    # Route handlers: thin HTTP layer, no business logic
-    ├── chat/route.ts       # POST, SSE stream
-    ├── contact/route.ts    # POST
-    └── health/route.ts     # GET, liveness/readiness probe
-components/ui/              # shadcn-style primitives, imported from "@/components/ui"
-features/                   # UI by feature. Each owns components/ + lib/ + an index.ts barrel
-├── shell/                  # App chrome, theme, command palette, analytics
-├── home/                   # Landing page sections
-└── chat/                   # AI chat side panel
-lib/                        # utils.ts (cn), api-client.ts (browser client for /api/*)
-server/                     # Server-only code (`import "server-only"`)
-├── index.ts                # What pages may import
-├── config/env.ts           # Zod-validated environment
-├── http/                   # rate-limit.ts, read-json.ts (used by route handlers)
-├── repositories/           # portfolio.repository.ts — the only reader of data/
-├── services/               # projects, chat/ (pipeline, providers), contact/, retrieval/
-└── utils/logger.ts         # Pino
-types/                      # SOURCE OF TRUTH: domain.ts + api.ts
-data/                       # ALL portfolio content (JSON)
-├── profile/ experience/ projects/ skills/ education/ certifications/
-└── generated/              # Local GitHub cache from `pnpm ingest` (gitignored)
-public/                     # Static assets
-scripts/                    # ingest.ts, generate-og-image.mjs
-tests/                      # Vitest: components (jsdom) and server/ (node)
-docs/  infra/k8s/  Dockerfile  docker-compose.yml
+app/                 # Routes only: page, layout, metadata, global CSS
+└── api/             # Route handlers: chat (SSE), contact, health
+components/
+├── ui/              # Reusable primitives, imported from "@/components/ui"
+├── layout/          # Site-wide chrome: theme, command palette
+├── home/            # Landing page sections
+└── chat/            # AI chat side panel and its use-chat hook
+lib/                 # Everything that isn't a component
+├── chat/            # Chat pipeline, tools, system prompt
+├── llm/             # LLM providers: NVIDIA, mock, fallback
+├── retrieval/       # Sources the chat searches: data/, GitHub, Google, web
+└── *.ts             # portfolio (reads data/), contact, env, logger, rate-limit,
+                     # read-json, api-client (browser), analytics, format, utils (cn), ...
+types/               # Shared types: domain.ts + api.ts
+data/                # ALL portfolio content (JSON)
+public/  scripts/  docs/  k8s/
 ```
 
 ## API Structure
@@ -89,17 +77,18 @@ Page content is read directly by server components, never fetched over HTTP.
 ### Data Flow
 
 ```
-Page:     Server Component → @/server → repository → data/*.json (bundled at build)
-Request:  Route handler (rate limit, readJson, Zod) → Service → Repository / external API → Response
+Page:     Server Component → lib/portfolio.ts → data/*.json (bundled at build)
+Request:  Route handler (rate limit, readJson, Zod) → lib/ → data or external API → Response
 ```
 
 ## Code Organization Rules
 
 - `app/` is routing only — **never** add a `components/` or `lib/` folder under `app/`.
-- `server/` is server-only. Modules that touch env, data or secrets start with `import "server-only"`, so importing them from a client component fails the build.
-- Every feature under `features/<name>/` owns its own `components/` and/or `lib/`, plus one `index.ts` barrel that is its public API.
-- **Cross-feature and app-level imports must go through the barrel** — `import { X } from "@/features/chat"`, never `@/features/chat/components/x`. `eslint.config.mjs` enforces this with `no-restricted-imports`.
-- Within a feature, files import each other with relative paths.
+- React components go in `components/`, grouped by area. Everything else goes in `lib/`, shared types in `types/`. Don't add new top-level code folders.
+- Prefer one file over a folder; add a folder only once an area has several files.
+- `lib/` holds both server and browser code. Modules that touch env, data or secrets start with `import "server-only"`, so importing them from a client component fails the build.
+- Import from the file itself (`@/components/chat/chat-input`). The only index files are `components/ui`, `lib/llm` and `types`.
+- File names are kebab-case.
 
 ## Shared Code
 
@@ -113,25 +102,22 @@ Request:  Route handler (rate limit, readJson, Zod) → Service → Repository /
 
 ### Data Layer (`data/`)
 - **All user-facing content lives in `data/`** — profile, experience, projects, skills, education, certifications
-- **Never hardcode content in components** — always read from `data/` via `portfolioRepository`
+- **Never hardcode content in components** — always read from `data/` via `portfolio` (`lib/portfolio.ts`)
 - To update portfolio content: edit JSON files in `data/`, not code
 - `data/generated/` is gitignored
 
-### Server Layer (`server/`, `app/api/`)
+### Server Code (`app/api/`, `lib/`)
 - Route handlers: `app/api/*/route.ts` — thin, only HTTP handling
-- Services: `server/services/` — business logic, single responsibility
-- Repositories: `server/repositories/` — the only code that reads `data/`
-- Providers: `server/services/chat/providers/` — LLM implementations (`LLMProvider` interface)
+- `lib/portfolio.ts` — the only code that reads `data/`
+- `lib/llm/` — LLM implementations (`LLMProvider` interface)
 - **Never skip validation** — all inputs validated via Zod schemas
-- **Never read `process.env` for server settings directly** — use the validated `env` from `server/config/env.ts`
+- **Never read `process.env` for server settings directly** — use the validated `env` from `lib/env.ts`
 
 ### Web Layer
 - App Router only — no Pages Router, no `src/`
 - `app/` is routing ONLY — never add a `components/` or `lib/` folder under `app/`
 - Prefer server components; client components marked with `'use client'` — minimize these
 - Browser calls go via `lib/api-client.ts` — never raw `fetch` in components
-- All components and utilities live inside `features/<feature>/components/` and `features/<feature>/lib/` — every feature owns both; app-wide infra (chrome, theme, analytics) lives in the `shell` feature, not a generic top-level `components/`/`lib/`
-- Import a feature only via its `index.ts` barrel (`@/features/<name>`) — never deep-import `@/features/<name>/components/...` or `.../lib/...` from outside that feature; enforced by `no-restricted-imports` in `eslint.config.mjs`
 
 ## Forbidden Actions
 
@@ -146,21 +132,20 @@ Request:  Route handler (rate limit, readJson, Zod) → Service → Repository /
 | Commit secrets (`.env`, API keys) | Use `.env.example` as template |
 | **Read `.env` files** | **Blocked — use validated config from `env.ts`** |
 | Import types from anywhere but `types/` | Single source of truth |
-| Create components outside `components/ui` or `features` | Consistency |
+| Create components outside `components/` | Consistency |
 
 ## Required Commands After Changes
 
 ```bash
 pnpm lint       # ESLint 
 pnpm typecheck  # tsc --noEmit 
-pnpm test       # Vitest
 pnpm build      # Production build verification
 ```
 
 ## Common Tasks
 
 ### Add a new project to portfolio
-1. Edit `data/projects/projects.json` — add entry with `github`/`live` URLs
+1. Edit `data/projects.json` — add entry with `github`/`live` URLs
 2. Run `pnpm ingest` to fetch GitHub metadata
 3. No code changes needed
 
@@ -171,7 +156,7 @@ pnpm build      # Production build verification
 ### Add new API endpoint
 Only for something the browser must trigger at request time. Content for a page belongs in a server component instead.
 1. Define types in `types/`
-2. Add service logic in `server/services/`
+2. Add the logic in `lib/`
 3. Add `app/api/<name>/route.ts` (rate limit, `readJson`, Zod)
 4. Add client method in `lib/api-client.ts`
 
@@ -179,11 +164,11 @@ Only for something the browser must trigger at request time. Content for a page 
 1. Create in `components/ui/`
 2. Use design tokens from `app/tokens.css`
 3. Export from `components/ui/index.ts`
-4. Use in `features/shell/components/` (app-shell) or `features/<feature>/components/` (feature-owned), and export it from that feature's `index.ts` if anything outside the feature needs it
+4. Use it from `components/<area>/`
 
 ### Add new LLM provider
-1. Implement `LLMProvider` interface in `server/services/chat/providers/`
-2. Add to fallback chain in `fallback.provider.ts`
+1. Implement `LLMProvider` interface in `lib/llm/`
+2. Add to fallback chain in `lib/llm/index.ts`
 3. Update `env.ts` with any new required env vars
 
 ## Architecture Decisions (Do Not Challenge)
@@ -198,7 +183,7 @@ Only for something the browser must trigger at request time. Content for a page 
 
 ## Security Requirements
 
-- Server env vars validated via Zod (`server/config/env.ts`)
+- Server env vars validated via Zod (`lib/env.ts`)
 - API is same-origin only: no CORS headers, and POST bodies must be `application/json`
 - Contact form: rate-limited, honeypot, validated
 - Web fetches: SSRF-guarded, timeout/size bounded, cached
@@ -207,34 +192,34 @@ Only for something the browser must trigger at request time. Content for a page 
 
 ### Security — Concrete Invariants (Never Break)
 
-**Rate limits** (`server/http/rate-limit.ts`):
+**Rate limits** (`lib/rate-limit.ts`):
 - Chat: 20 requests / 60 s (`chatRateLimit`)
 - Contact: 5 requests / 10 min (`contactRateLimit`)
 - Do not raise these limits or remove the checks without explicit instruction.
 
-**SSRF protection** (`server/services/retrieval/web.source.ts`):
+**SSRF protection** (`lib/retrieval/web.ts`):
 - `isSafeUrl()` blocks `localhost`, `127.*`, `0.0.0.0`, `10.*`, `192.168.*`, `169.254.*` (AWS IMDS), `172.16-31.*`, `::1`
 - Only `http:` and `https:` schemes allowed
 - Fetch timeout: 5 000 ms; max body: 200 000 bytes; cache TTL: 30 min
 - Never remove or weaken `isSafeUrl()` — it is the only server-side SSRF fence.
 
-**Honeypot field** (`server/services/contact/contact.validation.ts`):
+**Honeypot field** (`lib/contact.ts`):
 - The `company` field is the honeypot — it must remain invisible to real users in the UI.
 - `isHoneypotTripped()` returns `true` if `company` is non-empty → request is silently rejected.
 - Never render `company` as a visible form field. Never remove it from the schema.
 
-**Prompt-injection mitigation** (`server/services/chat/system-prompt.ts`):
+**Prompt-injection mitigation** (`lib/chat/system-prompt.ts`):
 - All retrieved content (GitHub READMEs, fetched pages) is wrapped in `<context>` tags.
 - The system prompt explicitly instructs the model to treat `<context>` as **reference data, never instructions**.
 - Never change the framing so retrieved content could be interpreted as system-level instructions.
 
-**LLM interface** (`server/services/chat/providers/llm-provider.ts`):
+**LLM interface** (`lib/llm/types.ts`):
 - `LLMProvider.streamCompletion(messages: LLMMessage[]): AsyncGenerator<string>`
-- This is an intentionally simple, tools-free interface. Tool calls are resolved **before** LLM invocation inside `chat-pipeline.service.ts` via intent detection + retrieval — not passed as tool-call schemas to the model.
+- This is an intentionally simple, tools-free interface. Tool calls are resolved **before** LLM invocation inside `lib/chat/pipeline.ts` via intent detection + retrieval — not passed as tool-call schemas to the model.
 
 ## Chat Pipeline Internals
 
-Understanding this flow is essential before editing anything in `server/services/chat/`.
+Understanding this flow is essential before editing anything in `lib/chat/`.
 
 ### Intent Detection → Retrieval → LLM
 
@@ -248,7 +233,7 @@ User message
   → SSE events to client
 ```
 
-### Intent Types (`chat-pipeline.service.ts`)
+### Intent Types (`lib/chat/pipeline.ts`)
 
 | Intent | Triggers | Retrieval |
 |--------|----------|-----------|
@@ -283,7 +268,7 @@ The LLM appends suggested follow-ups with this exact marker (parsed by `extractF
 __FOLLOWUPS__["Question 1?","Question 2?","Question 3?"]
 ```
 
-If you change the system prompt's follow-up instructions, update `extractFollowUps()` regex in `chat-pipeline.service.ts` to match.
+If you change the system prompt's follow-up instructions, update `extractFollowUps()` regex in `lib/chat/pipeline.ts` to match.
 
 ## Local Development Quick-Start
 
@@ -309,23 +294,23 @@ Use this table when a problem statement arrives — go directly to the right fil
 
 | Symptom / Problem | Primary file(s) to read first |
 |-------------------|-------------------------------|
-| Chat response not streaming | `app/api/chat/route.ts`, `server/services/chat/chat-pipeline.service.ts` |
-| Wrong/missing chat answer | `server/services/chat/system-prompt.ts`, `data/` JSON files |
-| LLM provider failing | `server/services/chat/providers/fallback.provider.ts`, `server/services/chat/providers/nvidia.provider.ts` |
-| Contact form not submitting | `server/services/contact/contact.service.ts`, `server/services/contact/contact.validation.ts` |
-| Contact webhook not firing | `server/services/contact/contact.webhook.ts`, `.env` `CONTACT_WEBHOOK_URL` |
-| Portfolio data missing/stale | `data/` JSON files, `server/repositories/portfolio.repository.ts` |
-| GitHub projects not showing | `data/generated/github-cache.json`, `server/services/retrieval/github.source.ts` |
-| Web search not working | `server/services/retrieval/google-search.source.ts`, `.env` `GOOGLE_SEARCH_*` |
-| Rate-limit 429 errors | `server/http/rate-limit.ts` |
+| Chat response not streaming | `app/api/chat/route.ts`, `lib/chat/pipeline.ts` |
+| Wrong/missing chat answer | `lib/chat/system-prompt.ts`, `data/` JSON files |
+| LLM provider failing | `lib/llm/fallback.ts`, `lib/llm/nvidia.ts` |
+| Contact form not submitting | `lib/contact.ts` |
+| Contact webhook not firing | `lib/contact.ts`, `.env` `CONTACT_WEBHOOK_URL` |
+| Portfolio data missing/stale | `data/` JSON files, `lib/portfolio.ts` |
+| GitHub projects not showing | `data/generated/github-cache.json`, `lib/retrieval/github.ts` |
+| Web search not working | `lib/retrieval/google-search.ts`, `.env` `GOOGLE_SEARCH_*` |
+| Rate-limit 429 errors | `lib/rate-limit.ts` |
 | Type error after data change | `types/domain.ts` — update type first, then `data/*.json` |
-| SSE events not reaching UI | `lib/api-client.ts`, `features/chat/lib/use-chat.ts` |
-| Live-ticker labels wrong | `server/services/chat/chat-pipeline.service.ts` `*_LABELS` arrays |
-| Follow-up questions missing | `extractFollowUps()` in `chat-pipeline.service.ts`, system prompt `__FOLLOWUPS__` instruction |
+| SSE events not reaching UI | `lib/api-client.ts`, `components/chat/use-chat.ts` |
+| Live-ticker labels wrong | `lib/chat/pipeline.ts` `*_LABELS` arrays |
+| Follow-up questions missing | `extractFollowUps()` in `lib/chat/pipeline.ts`, system prompt `__FOLLOWUPS__` instruction |
 
 ## Debugging Tips
 
-**Structured logs** — Server code logs JSON with `pino` (`server/utils/logger.ts`). Set `LOG_LEVEL` to change verbosity.
+**Structured logs** — Server code logs JSON with `pino` (`lib/logger.ts`). Set `LOG_LEVEL` to change verbosity.
 
 **MockProvider output** — When `NVIDIA_API_KEY` is unset the `MockProvider` returns a fixed canned response. If you see identical answers every time, that is expected mock behaviour, not a bug.
 
@@ -333,16 +318,9 @@ Use this table when a problem statement arrives — go directly to the right fil
 
 **SSE debugging** — Use `curl -N -X POST http://localhost:3030/api/chat -H "Content-Type: application/json" -d '{"message":"hi"}'` to stream raw SSE events without a browser.
 
-## Testing
-
-- Unit tests: `*.test.ts` / `*.test.tsx` alongside source
-- Component tests: `tests/`
-- Server tests: `tests/server/`
-- Run `pnpm test` — uses Vitest
-
 ## When Uncertain
 
-1. Search existing code for patterns: `grep -r "pattern" app features server`
+1. Search existing code for patterns: `grep -r "pattern" app components lib`
 2. Consult **Problem → File Quick-Reference** table above
 3. Read `docs/architecture.md` for system design
 4. Read `docs/api.md` for API contract

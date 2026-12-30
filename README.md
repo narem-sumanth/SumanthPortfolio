@@ -60,34 +60,22 @@ Open **http://localhost:3030**. No `NVIDIA_API_KEY`? The chat still works — `M
 A single Next.js (App Router) project.
 
 ```
-app/                        # Routing ONLY — no components/, no lib/
-├── layout.tsx, page.tsx, metadata.ts, robots.ts, sitemap.ts
-├── globals.css             # Imports tokens.css (design tokens) and theme.css (Tailwind theme)
-└── api/                    # Route handlers: thin HTTP layer, no business logic
-    ├── chat/route.ts       # POST, SSE stream
-    ├── contact/route.ts    # POST
-    └── health/route.ts     # GET, liveness/readiness probe
-components/ui/              # shadcn-style primitives, imported from "@/components/ui"
-features/                   # UI by feature. Each owns components/ + lib/ + an index.ts barrel
-├── shell/                  # App chrome, theme, command palette, analytics
-├── home/                   # Landing page sections
-└── chat/                   # AI chat side panel
-lib/                        # utils.ts (cn), api-client.ts (browser client for /api/*)
-server/                     # Server-only code (`import "server-only"`)
-├── index.ts                # What pages may import
-├── config/env.ts           # Zod-validated environment
-├── http/                   # rate-limit.ts, read-json.ts (used by route handlers)
-├── repositories/           # portfolio.repository.ts — the only reader of data/
-├── services/               # projects, chat/ (pipeline, providers), contact/, retrieval/
-└── utils/logger.ts         # Pino
-types/                      # SOURCE OF TRUTH: domain.ts + api.ts
-data/                       # ALL portfolio content (JSON)
-├── profile/ experience/ projects/ skills/ education/ certifications/
-└── generated/              # Local GitHub cache from `pnpm ingest` (gitignored)
-public/                     # Static assets
-scripts/                    # ingest.ts, generate-og-image.mjs
-tests/                      # Vitest: components (jsdom) and server/ (node)
-docs/  infra/k8s/  Dockerfile  docker-compose.yml
+app/                 # Routes only: page, layout, metadata, global CSS
+└── api/             # Route handlers: chat (SSE), contact, health
+components/
+├── ui/              # Reusable primitives, imported from "@/components/ui"
+├── layout/          # Site-wide chrome: theme, command palette
+├── home/            # Landing page sections
+└── chat/            # AI chat side panel and its use-chat hook
+lib/                 # Everything that isn't a component
+├── chat/            # Chat pipeline, tools, system prompt
+├── llm/             # LLM providers: NVIDIA, mock, fallback
+├── retrieval/       # Sources the chat searches: data/, GitHub, Google, web
+└── *.ts             # portfolio (reads data/), contact, env, logger, rate-limit,
+                     # read-json, api-client (browser), analytics, format, utils (cn), ...
+types/               # Shared types: domain.ts + api.ts
+data/                # ALL portfolio content (JSON)
+public/  scripts/  docs/  k8s/
 ```
 
 ---
@@ -95,7 +83,7 @@ docs/  infra/k8s/  Dockerfile  docker-compose.yml
 ## Architecture Principles
 
 1. **Content-Driven** — All user-facing content in `data/` (JSON), never hardcoded
-2. **Separation of Concerns** — Route handlers → services → repositories
+2. **Separation of Concerns** — Routes in `app/`, UI in `components/`, logic in `lib/`
 3. **Type Safety First** — `types/` is the single source of truth
 4. **Server-First Rendering** — Prefer React Server Components; minimize `'use client'`
 5. **Streaming-First Chat** — SSE for real-time tokens, handled by `lib/api-client.ts`
@@ -148,12 +136,12 @@ Everything the AI and landing page say comes from `data/*`. **No code changes re
 
 | Content | File |
 |---------|------|
-| Profile & Bio | `data/profile/profile.json` |
-| Experience | `data/experience/experience.json` |
-| Projects | `data/projects/projects.json` (add `github`/`live` URLs) |
-| Skills | `data/skills/skills.json` |
-| Education | `data/education/education.json` |
-| Certifications | `data/certifications/certifications.json` |
+| Profile & Bio | `data/profile.json` |
+| Experience | `data/experience.json` |
+| Projects | `data/projects.json` (add `github`/`live` URLs) |
+| Skills | `data/skills.json` |
+| Education | `data/education.json` |
+| Certifications | `data/certifications.json` |
 
 GitHub stars for projects are fetched live and refreshed hourly when `GITHUB_USERNAME` is set. After changing your name, role or tagline, run `pnpm og:image` to redraw the share image.
 
@@ -166,7 +154,6 @@ pnpm dev          # Dev server on :3030
 pnpm build        # Production build
 pnpm lint         # ESLint
 pnpm typecheck    # tsc --noEmit
-pnpm test         # Vitest
 pnpm ingest       # Pre-warm GitHub project cache
 pnpm og:image     # Redraw the social share image
 ```

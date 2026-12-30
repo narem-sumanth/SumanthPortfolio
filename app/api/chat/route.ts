@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { chatRateLimit } from "@/server/http/rate-limit";
-import { readJson } from "@/server/http/read-json";
-import { runChatPipeline, type PipelineEvent } from "@/server/services/chat/chat-pipeline.service";
-import { logger } from "@/server/utils/logger";
+import { chatRateLimit } from "@/lib/rate-limit";
+import { readJson } from "@/lib/read-json";
+import { runChatPipeline, type PipelineEvent } from "@/lib/chat/pipeline";
+import { logger } from "@/lib/logger";
 
 // Room for a slow model plus the pipeline's one retry.
 export const maxDuration = 60;

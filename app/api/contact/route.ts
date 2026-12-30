@@ -1,8 +1,8 @@
 import type { ContactResponse } from "@/types";
-import { contactRateLimit } from "@/server/http/rate-limit";
-import { readJson } from "@/server/http/read-json";
-import { ContactValidationError, createContactRequest } from "@/server/services/contact/contact.service";
-import { logger } from "@/server/utils/logger";
+import { contactRateLimit } from "@/lib/rate-limit";
+import { readJson } from "@/lib/read-json";
+import { ContactValidationError, createContactRequest } from "@/lib/contact";
+import { logger } from "@/lib/logger";
 
 export async function POST(request: Request) {
   const limited = contactRateLimit(request);

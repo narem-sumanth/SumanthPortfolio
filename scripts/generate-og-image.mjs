@@ -2,7 +2,7 @@
 /**
  * Generates the Open Graph / Twitter share image (1200x630 PNG).
  *
- * Content comes from data/profile/profile.json (name, role, tagline) and is never
+ * Content comes from data/profile.json (name, role, tagline) and is never
  * hardcoded here. Rendering uses `next/og` (Satori + resvg), which ships with Next.js,
  * so this adds no dependencies.
  *
@@ -43,7 +43,7 @@ const C = {
   success: "rgb(110 186 120)",
 };
 
-const profile = JSON.parse(await readFile(resolve(ROOT, "data/profile/profile.json"), "utf8"));
+const profile = JSON.parse(await readFile(resolve(ROOT, "data/profile.json"), "utf8"));
 const name = profile.name;
 const role = profile.role ?? "Software Development Engineer";
 const tagline = profile.tagline ?? "";

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import { TooltipProvider } from "@/components/ui";
-import { AppChrome, ThemeProvider } from "@/features/shell";
-import { getMetadata } from "@/app/metadata";
-import { portfolioRepository } from "@/server";
+import { AppChrome } from "@/components/layout/app-chrome";
+import { ThemeProvider } from "@/components/layout/theme-provider";
+import { getMetadata } from "./metadata";
+import { portfolio } from "@/lib/portfolio";
 import "./globals.css";
 
 // Variable font (weight omitted on purpose — loads the full wght range) with
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeProvider>
           <TooltipProvider delayDuration={200}>
-            <AppChrome profile={portfolioRepository.getProfile()}>{children}</AppChrome>
+            <AppChrome profile={portfolio.getProfile()}>{children}</AppChrome>
           </TooltipProvider>
         </ThemeProvider>
       </body>
