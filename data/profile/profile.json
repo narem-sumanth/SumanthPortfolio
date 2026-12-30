@@ -1,15 +1,12 @@
 {
   "name": "Sumanth Narem",
-  "role": "Senior Software Developer & Junior DevOps Engineer",
+  "role": "Software Development Engineer",
   "tagline": "Writes the code. Runs the cluster.",
-  "bio": "I'm a senior software developer and junior DevOps engineer: I build the product end to end, then containerise it, provision the cloud under it, and keep it running. At Rever, I work across the stack, from Next.js on the frontend to Django and FastAPI on the backend, then ship it to Kubernetes on AWS. This portfolio is proof of the same approach: an AI twin grounded in real, version-controlled data instead of freeform guesses.",
-  "location": "PLACEHOLDER: City, Country",
-  "availability": "Senior Software Developer & Junior DevOps Engineer, Rever",
-  "currentlyLearning": ["Retrieval-augmented generation", "Infrastructure as code at scale", "Applied LLM evaluation"],
+  "bio": "I'm a software development engineer with 2+ years building and operating production systems. I started in frontend delivery and moved into owning backend and infrastructure. At Rever, I build FastAPI services with LLM and MCP integrations, deploy them to AWS ECS Fargate and Kubernetes, and look after the CI/CD, infrastructure as code, and alerting around them. I'm also the founder and sole engineer of Vizlyra, a commercial analytics SaaS that ships as both a cloud product and a self-hosted distribution.",
+  "availability": "Software Development Engineer, Rever",
   "socials": [
     { "label": "GitHub", "url": "https://github.com/narem-sumanth", "icon": "github" },
-    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/PLACEHOLDER", "icon": "linkedin" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/sumanth-narem", "icon": "linkedin" },
     { "label": "Email", "url": "mailto:naremsumanth@gmail.com", "icon": "mail" }
-  ],
-  "resumeUrl": "/resume.pdf"
+  ]
 }

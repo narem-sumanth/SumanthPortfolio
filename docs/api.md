@@ -1,39 +1,20 @@
 # API Reference
 
-Base URL: `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`). All
-responses are JSON except `/api/chat`, which is Server-Sent Events. The
-contract types below live in `packages/types/src/api.ts` and
-`packages/types/src/domain.ts` — treat that package as the source of truth.
+Route handlers in `app/api`, served from the same origin as the site.
+There are no CORS headers, and POST bodies must be `application/json` (50 KB
+max). Responses are JSON except `/api/chat`, which is Server-Sent Events. The
+contract types live in `types/api.ts` — treat that package as the
+source of truth.
+
+Portfolio content has no endpoint: server components read `data/*` directly.
 
 ## `GET /api/health`
 
-Liveness check. Always returns `200`.
+Liveness and readiness check. Always returns `200`.
 
 ```json
-{ "status": "ok", "service": "api", "timestamp": "2026-01-01T00:00:00.000Z" }
+{ "status": "ok", "service": "web", "timestamp": "2026-01-01T00:00:00.000Z" }
 ```
-
-## `GET /api/ready`
-
-Readiness check — verifies seed data loaded. Returns `200` when ready, `503`
-when degraded.
-
-```json
-{ "status": "ready", "checks": { "seedData": true } }
-```
-
-## `GET /api/profile`
-
-Returns the `Profile` object from `data/profile/profile.json`.
-
-## `GET /api/experience` / `GET /api/skills` / `GET /api/education` / `GET /api/achievements`
-
-Return the corresponding arrays from `data/*`.
-
-## `GET /api/projects`
-
-Returns `Project[]`, enriched with live `githubMeta` where a matching public
-repository exists for `GITHUB_USERNAME`.
 
 ## `POST /api/contact`
 
@@ -74,8 +55,9 @@ JSON is one of:
 {
   answer: string;
   sources: SourceReference[];   // { id, kind: "portfolio"|"github"|"web"|"resume", label, url? }
-  projects?: Project[];         // rendered as project cards
   actions?: ChatAction[];       // e.g. { type: "show_contact_form", label }
+  suggestions?: string[];       // follow-up questions
+  widget?: ChatWidget;          // e.g. an experience timeline
 }
 ```
 

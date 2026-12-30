@@ -1,6 +1,4 @@
-packages:
-  - "apps/*"
-  - "packages/*"
+# Not a monorepo: pnpm keeps its project settings in this file.
 allowBuilds:
   esbuild: true
   lefthook: true

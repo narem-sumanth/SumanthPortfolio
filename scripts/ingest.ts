@@ -1,9 +1,9 @@
 /**
- * Pre-warms the GitHub project cache so the API has something to fall back
+ * Pre-warms the GitHub project cache so the chat has something to fall back
  * to if a live GitHub API call fails or is rate-limited at request time.
  * Deliberately standalone (no cross-package imports) — this is offline
  * ingestion, separate from the request-time retrieval path in
- * apps/api/src/services/retrieval/github.source.ts.
+ * server/services/retrieval/github.source.ts.
  *
  * Usage: pnpm ingest
  */

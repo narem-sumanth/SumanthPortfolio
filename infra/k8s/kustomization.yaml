@@ -5,8 +5,6 @@ namespace: sumanthportfolio
 
 resources:
   - namespace.yaml
-  - api_deployment.yaml
-  - api_service.yaml
   - web_deployment.yaml
   - web_service.yaml
   - ingress.yaml
@@ -18,8 +16,6 @@ labels:
     includeSelectors: true
 
 images:
-  - name: sumanthportfolio-api
-    newTag: local
   - name: my-portfolio-web
     newTag: local
 

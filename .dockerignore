@@ -45,8 +45,6 @@ blob-report
 test-results
 .cache/playwright
 
-# Turbo
-.turbo
 
 # Logs
 logs

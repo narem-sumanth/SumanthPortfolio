@@ -1,10 +1,20 @@
 [
   {
-    "id": "edu-1",
-    "institution": "PLACEHOLDER: University Name",
-    "credential": "B.S. in Computer Science",
-    "startDate": "2018-08",
-    "endDate": "2022-05",
-    "notes": "PLACEHOLDER: relevant coursework, honors, or activities."
+    "id": "edu-baba",
+    "institution": "Baba Institute of Technology and Sciences",
+    "credential": "B.Tech, Computer Science and Engineering",
+    "startDate": "2020-01",
+    "endDate": "2024-05",
+    "location": "Andhra Pradesh, India",
+    "gpa": "8.40/10"
+  },
+  {
+    "id": "edu-torque",
+    "institution": "Torque Junior College",
+    "credential": "Intermediate, MPC",
+    "startDate": "2018-06",
+    "endDate": "2020-04",
+    "location": "Andhra Pradesh, India",
+    "gpa": "9.00/10"
   }
 ]

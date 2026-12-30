@@ -2,7 +2,7 @@ node_modules/
 .next/
 dist/
 build/
-.turbo/
+
 .env
 .env.local
 .env.*.local
@@ -16,7 +16,7 @@ __pycache__/
 *.tsbuildinfo
 .venv/
 venv/
-*/**/next-env.d.ts
+next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/

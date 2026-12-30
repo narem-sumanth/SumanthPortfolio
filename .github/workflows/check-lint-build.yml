@@ -32,5 +32,3 @@ jobs:
 
       - name: Build
         run: pnpm build
-        env:
-          API_URL: http://localhost:4000

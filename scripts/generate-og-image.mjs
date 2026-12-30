@@ -7,7 +7,7 @@
  * so this adds no dependencies.
  *
  * Usage (from repo root):
- *   pnpm og:image                         -> apps/web/public/og-image.png
+ *   pnpm og:image                         -> public/og-image.png
  *   pnpm og:image -- --out path/to/x.png  -> custom output path
  *   pnpm og:image -- --font path/to.ttf   -> custom font (TTF/OTF; WOFF2 is not supported)
  */
@@ -17,22 +17,21 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const WEB = resolve(ROOT, "apps/web");
 
-// Resolve next/react from the web app so this script runs from anywhere in the repo.
-const requireFromWeb = createRequire(resolve(WEB, "package.json"));
-const { ImageResponse } = requireFromWeb("next/og");
-const { createElement: h } = requireFromWeb("react");
+// Resolve next/react from the project so this script runs from anywhere in the repo.
+const requireFromRoot = createRequire(resolve(ROOT, "package.json"));
+const { ImageResponse } = requireFromRoot("next/og");
+const { createElement: h } = requireFromRoot("react");
 
 function arg(flag) {
   const i = process.argv.indexOf(flag);
   return i !== -1 ? process.argv[i + 1] : undefined;
 }
 
-const outPath = resolve(process.cwd(), arg("--out") ?? resolve(WEB, "public/og-image.png"));
+const outPath = resolve(process.cwd(), arg("--out") ?? resolve(ROOT, "public/og-image.png"));
 const fontPath = arg("--font");
 
-// Dark-theme tokens from packages/design-system/tokens.css
+// Dark-theme tokens from app/tokens.css
 const C = {
   bg: "rgb(4 12 8)", // surface-inset: darker than the page base so the card reads deep
   glow: "rgb(7 18 13)", // surface-base, used only for the subtle top-right glow
@@ -46,12 +45,12 @@ const C = {
 
 const profile = JSON.parse(await readFile(resolve(ROOT, "data/profile/profile.json"), "utf8"));
 const name = profile.name;
-const role = profile.role ?? "Software Developer & DevOps Engineer";
+const role = profile.role ?? "Software Development Engineer";
 const tagline = profile.tagline ?? "";
 const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 const github = profile.socials?.find((s) => s.icon === "github")?.url?.replace(/^https?:\/\//, "");
 
-const chips = ["Next.js", "Django", "FastAPI", "Docker", "Kubernetes", "AWS", "CI/CD"];
+const chips = ["FastAPI", "MCP", "AWS", "Docker", "Kubernetes", "CI/CD", "Next.js"];
 
 const chip = (label) =>
   h(

@@ -1,0 +1,6 @@
+[
+  { "id": "cert-aws-cpe", "name": "AWS Cloud Practitioner Essentials", "issuer": "Amazon Web Services", "platform": "Coursera", "date": "2026-06" },
+  { "id": "cert-meta-apis", "name": "APIs", "issuer": "Meta", "platform": "Coursera", "date": "2026-04" },
+  { "id": "cert-ibm-data-python", "name": "Data Analysis with Python", "issuer": "IBM", "platform": "Coursera", "date": "2025-06" },
+  { "id": "cert-ibm-cloud", "name": "Introduction to Cloud Computing", "issuer": "IBM", "platform": "Coursera", "date": "2023-07" }
+]

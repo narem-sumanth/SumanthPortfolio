@@ -8,13 +8,6 @@ spec:
     - host: portfolio.test
       http:
         paths:
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: portfolio-app-api-service
-                port:
-                  number: 4000
           - path: /
             pathType: Prefix
             backend:

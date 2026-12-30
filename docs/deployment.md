@@ -1,53 +1,43 @@
 # Deployment
 
-## Frontend (`apps/web`)
+One Next.js project at the repo root. It serves the site and its `/api/*` route
+handlers.
 
-Deploy to Vercel (recommended) or any Node host that can run `next start`.
+## Vercel (recommended)
 
-- Build command: `pnpm --filter @portfolio/web build` (from repo root, so
-  workspace packages resolve).
-- Start command: `pnpm --filter @portfolio/web start`.
-- Required env: `NEXT_PUBLIC_API_URL` pointing at the deployed API,
-  `NEXT_PUBLIC_SITE_URL` for correct OpenGraph/sitemap URLs.
+- Root Directory: **empty** (the repo root). If the project was created when the
+  app lived in `apps/web`, clear that setting or the build will fail.
+- Environment variables: everything you use from `.env.example`.
+  `NEXT_PUBLIC_SITE_URL` is read at build time, so redeploy after changing it.
 
-## Backend (`apps/api`)
+Any Node host works too: `pnpm build`, then `pnpm start`.
 
-Deploy to Render, Fly.io, Railway, or any Node host — it's a standard Express
-server with no filesystem writes at runtime (GitHub cache is in-memory; the
-optional on-disk fallback is read-only at request time).
+## Moving from the two-app setup
 
-- Build command: `pnpm --filter @portfolio/api build`.
-- Start command: `pnpm --filter @portfolio/api start`.
-- Required env: see `apps/api/.env.example`. At minimum, set `CORS_ORIGINS` to the
-  deployed frontend's origin.
-- Optional: run `pnpm ingest` in CI before deploy to pre-warm
-  `data/generated/github-cache.json`, so a GitHub API outage or rate limit at
-  runtime still has cached repository data to fall back to.
+The Express API used to be deployed on its own. To retire it:
+
+1. Copy its environment variables (`NVIDIA_*`, `GITHUB_*`, `GOOGLE_SEARCH_*`,
+   `CONTACT_WEBHOOK_URL`) to the web project.
+2. Deploy the web app and check that chat and contact work.
+3. Delete the old API project, and `API_URL` / `CORS_ORIGINS` wherever they
+   are still set. Nothing reads them any more.
 
 ## Docker
 
-`docker-compose.yml` runs both services together for local integration
-testing:
-
 ```bash
-docker compose up --build
+docker compose up --build   # http://localhost:3002
 ```
 
-`infra/docker/Dockerfile.web` and `infra/docker/Dockerfile.api` each
-build their app in isolation from the monorepo (only the packages they
-actually depend on are copied in). `Dockerfile.web` uses Next.js
-[standalone output](https://nextjs.org/docs/pages/api-reference/next-config-js/output)
-(`output: "standalone"` in `next.config.mjs`) — the runtime image copies only
-the traced server bundle plus static assets, not the monorepo's
-`node_modules`, keeping the final image in the ~120-150MB range instead of
-~500MB.
+`Dockerfile` uses Next.js
+[standalone output](https://nextjs.org/docs/pages/api-reference/next-config-js/output),
+so the runtime image holds only the traced server bundle and static assets. Pass
+`--build-arg NEXT_PUBLIC_SITE_URL=https://your.site` for correct OpenGraph and
+sitemap URLs. For Kubernetes, see `infra/k8s/README.md`.
 
 ## Environment checklist
 
+- [ ] `NEXT_PUBLIC_SITE_URL` set to the public URL of the site
 - [ ] `NVIDIA_API_KEY` set (optional — falls back to `MockProvider` if unset)
-- [ ] `GITHUB_USERNAME` set to your real GitHub handle
-- [ ] `CORS_ORIGINS` includes the deployed frontend's exact origin
-- [ ] `CONTACT_WEBHOOK_URL` set if you want contact submissions delivered
-      somewhere (Slack incoming webhook, Zapier, custom endpoint)
-- [ ] `NEXT_PUBLIC_API_URL` on the frontend points at the deployed backend
-- [ ] Real content swapped into `data/*` (see "Updating content" in the README)
+- [ ] `GITHUB_USERNAME` set to your GitHub handle
+- [ ] `CONTACT_WEBHOOK_URL` set. Without it, contact submissions are only
+      logged by id and **the message itself is lost**

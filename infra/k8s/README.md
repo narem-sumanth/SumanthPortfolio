@@ -1,5 +1,7 @@
 # Deploying with kustomize
 
+One Deployment: the Next.js app serves the site and its `/api/*` route handlers.
+
 ## 1. Secrets
 
 ```bash
@@ -7,18 +9,17 @@ cp infra/k8s/.env.secrets infra/k8s/.env.secrets.local
 # fill in real values in .env.secrets.local — it's gitignored, .env.secrets stays a blank template
 ```
 
-## 2. Build images
+These reach the pod as environment variables at runtime. See
+`.env.example` for every variable the app reads.
 
-`NEXT_PUBLIC_API_URL` is inlined into the web bundle at **build time** (see
-`infra/docker/Dockerfile.web`) — setting it in `.env.configmap` or
-`.env.secrets.local` has no effect, since the image is already built before
-the Pod ever reads those. Pass it as a build arg instead, pointing at wherever
-the API's NodePort is actually reachable from a browser:
+## 2. Build the image
+
+`NEXT_PUBLIC_SITE_URL` is inlined at **build time** (OpenGraph, robots and
+sitemap URLs), so pass it as a build arg. Setting it on the pod has no effect.
 
 ```bash
-docker build -f infra/docker/Dockerfile.api -t my-portfolio-api:local .
-docker build -f infra/docker/Dockerfile.web -t my-portfolio-web:local \
-  --build-arg NEXT_PUBLIC_API_URL=http://localhost:30004 .
+docker build -f Dockerfile -t my-portfolio-web:local \
+  --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:30002 .
 ```
 
 ## 3. Apply
@@ -27,16 +28,14 @@ docker build -f infra/docker/Dockerfile.web -t my-portfolio-web:local \
 kubectl apply -k infra/k8s
 ```
 
+If this namespace was deployed before the API was folded into the web app,
+remove the leftovers once:
+
+```bash
+kubectl -n sumanthportfolio delete deployment/api-deployment service/portfolio-app-api-service
+```
+
 ## Access (local single-node cluster — Docker Desktop / minikube)
 
-- Web: `http://localhost:30002` (NodePort)
-- API: `http://localhost:30004` (NodePort)
-
-`CORS_ORIGINS` in `.env.secrets.local` must match the web origin above
-exactly — the API checks it against the browser's `Origin` header, not
-against any internal Service port.
-
-Both services are plain `NodePort` for local/dev use. For a real cluster,
-front both behind an Ingress with TLS instead of exposing raw NodePorts
-directly to the internet, and point `NEXT_PUBLIC_API_URL` /
-`CORS_ORIGINS` at that Ingress hostname instead of `localhost`.
+`http://localhost:30002` (NodePort). For a real cluster, put it behind an
+Ingress with TLS instead of exposing the NodePort directly.
