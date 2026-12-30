@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
+import { portfolio } from "@/lib/portfolio";
+import { SITE_URL } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  return [{ url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 }];
+  const images = portfolio.getProjects().flatMap((p) => p.screenshots?.map((shot) => `${SITE_URL}${shot.src}`) ?? []);
+  // Content is compiled into the build, so the build date is the last change.
+  return [{ url: `${SITE_URL}/`, lastModified: new Date(), images }];
 }

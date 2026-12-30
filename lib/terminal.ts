@@ -11,6 +11,8 @@ export interface Openable {
 export interface Shell {
   openables: Openable[];
   sources: SourceFile[];
+  /** Path of the résumé PDF, when there is one. */
+  resume?: string;
 }
 
 export type Command =
@@ -18,6 +20,7 @@ export type Command =
   | { type: "theme"; id: string }
   | { type: "clear" }
   | { type: "make" }
+  | { type: "resume"; href: string }
   | { type: "history" }
   | { type: "print"; output: string };
 
@@ -26,7 +29,7 @@ export function programName(ownerName: string): string {
   return `${(ownerName.split(" ")[0] ?? "main").toUpperCase()}.EXE`;
 }
 
-const COMMANDS = ["help", "ls", "open", "source", "grep", "make", "theme", "history", "clear"];
+const COMMANDS = ["help", "ls", "open", "source", "grep", "make", "resume", "theme", "history", "clear"];
 const THEME_NAMES = THEMES.map((theme) => `\`${theme.id}\``).join(", ");
 const MAX_MATCHES = 10;
 
@@ -37,6 +40,7 @@ const HELP = [
   "- `open work` opens it",
   "- `source work` shows the code behind it",
   "- `grep docker` searches all the code",
+  "- `resume` opens my résumé",
   "- `make` compiles everything again",
   "- `theme night` changes the colours",
   "- `history` lists what you typed",
@@ -67,7 +71,7 @@ function grep(term: string, sources: SourceFile[]): string {
  * Reads a line as a command, or returns null when it should go to the AI.
  * Matches whole lines only, so "open source work?" stays a question.
  */
-export function parseCommand(line: string, { openables, sources }: Shell): Command | null {
+export function parseCommand(line: string, { openables, sources, resume }: Shell): Command | null {
   const words = line.trim().toLowerCase().split(/\s+/);
   const [name = "", arg] = words;
   if (name === "grep") {
@@ -80,6 +84,7 @@ export function parseCommand(line: string, { openables, sources }: Shell): Comma
     if (name === "help" || name === "?") return { type: "print", output: HELP };
     if (name === "clear" || name === "cls") return { type: "clear" };
     if (name === "make") return { type: "make" };
+    if ((name === "resume" || name === "résumé" || name === "cv") && resume) return { type: "resume", href: resume };
     if (name === "history") return { type: "history" };
     if (name === "ls" || name === "dir") {
       return { type: "print", output: openables.map((o) => `- [${o.name}](${o.hash})`).join("\n") };

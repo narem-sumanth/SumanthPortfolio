@@ -5,7 +5,7 @@
     "role": "Founder & Sole Engineer",
     "description": "A commercial analytics and dashboard SaaS that turns Excel and CSV files into interactive dashboards without SQL, data modeling, or DAX.",
     "highlights": [
-      "Developed the backend in FastAPI with Pydantic AI for LLM orchestration, PostgreSQL storage, and Celery workers for background processing and scheduled report generation.",
+      "Developed the backend in FastAPI with Pydantic AI for LLM orchestration, PostgreSQL storage, and scheduled jobs for email delivery and data cleanup.",
       "Engineered an automated data quality pipeline and an in-browser spreadsheet engine supporting formula columns, pivots, SQL querying, and version history.",
       "Delivered an AI assistant generating charts from natural-language prompts, a dashboard builder with 11 chart types and cascading filters, and export to PNG, PDF, SVG, and Power BI (.pbix).",
       "Shipped a self-hosted enterprise distribution via single-command Docker Compose with Caddy reverse proxy, automated TLS, a licensing and audit-log console, and bring-your-own LLM provider support.",
@@ -17,7 +17,6 @@
       "FastAPI",
       "Pydantic AI",
       "PostgreSQL",
-      "Celery",
       "Docker",
       "Docker Compose",
       "Caddy",
@@ -31,6 +30,63 @@
       "saas",
       "self-hosted"
     ],
+    "screenshots": [
+      {
+        "src": "/projects/vizlyra-dashboard.webp",
+        "width": 1920,
+        "height": 1080,
+        "caption": "A dashboard the AI assistant built from a CSV file"
+      },
+      {
+        "src": "/projects/vizlyra-sheet-editor.webp",
+        "width": 1600,
+        "height": 1000,
+        "caption": "The spreadsheet editor, with a formula column"
+      },
+      {
+        "src": "/projects/vizlyra-share-export.webp",
+        "width": 1600,
+        "height": 1000,
+        "caption": "Sharing a dashboard, and exporting it to PDF, PNG, SVG or Power BI"
+      }
+    ],
+    "architecture": {
+      "layers": [
+        [
+          {
+            "name": "Caddy",
+            "note": "HTTPS and certificates"
+          }
+        ],
+        [
+          {
+            "name": "Next.js",
+            "note": "Web app, forwards /api"
+          }
+        ],
+        [
+          {
+            "name": "FastAPI",
+            "note": "API, with Pydantic AI for the assistant"
+          }
+        ],
+        [
+          {
+            "name": "PostgreSQL",
+            "note": "Accounts and dashboards"
+          },
+          {
+            "name": "Valkey",
+            "note": "Cache and rate limits"
+          },
+          {
+            "name": "SeaweedFS",
+            "note": "Uploaded files"
+          }
+        ]
+      ],
+      "caption": "The self-hosted version, started with one Docker Compose command. A scheduler container runs the periodic jobs beside the API."
+    },
     "live": "https://website.vizlyra.workers.dev",
     "featured": true
   },
@@ -50,6 +106,42 @@
       "nextjs",
       "typescript"
     ],
+    "architecture": {
+      "layers": [
+        [
+          {
+            "name": "Browser",
+            "note": "Windows, console, commands"
+          }
+        ],
+        [
+          {
+            "name": "Next.js",
+            "note": "Static page and API routes"
+          }
+        ],
+        [
+          {
+            "name": "Chat pipeline",
+            "note": "Finds the intent, gathers sources, builds the prompt"
+          }
+        ],
+        [
+          {
+            "name": "data/*.json",
+            "note": "Facts about me"
+          },
+          {
+            "name": "GitHub API",
+            "note": "Public repositories"
+          },
+          {
+            "name": "NVIDIA Nemotron",
+            "note": "Writes the answer"
+          }
+        ]
+      ]
+    },
     "github": "https://github.com/narem-sumanth/SumanthPortfolio",
     "featured": true
   },
@@ -70,6 +162,34 @@
       "machine-learning",
       "healthcare"
     ],
+    "architecture": {
+      "layers": [
+        [
+          {
+            "name": "FastAPI",
+            "note": "JWT sign-in, single and bulk predictions"
+          }
+        ],
+        [
+          {
+            "name": "CatBoost",
+            "note": "Low, medium and high probabilities"
+          }
+        ],
+        [
+          {
+            "name": "Risk mapping",
+            "note": "Cardiac, respiratory and jaundice risk"
+          }
+        ],
+        [
+          {
+            "name": "MongoDB",
+            "note": "Users and prediction history"
+          }
+        ]
+      ]
+    },
     "github": "https://github.com/narem-sumanth/InfantHealthRisk",
     "featured": true
   },
@@ -85,6 +205,44 @@
       "audio",
       "machine-learning"
     ],
+    "architecture": {
+      "layers": [
+        [
+          {
+            "name": "Audio file",
+            "note": "MP3 or WAV"
+          },
+          {
+            "name": "Microphone",
+            "note": "Live recording"
+          }
+        ],
+        [
+          {
+            "name": "librosa",
+            "note": "Turns sound into a mel spectrogram"
+          }
+        ],
+        [
+          {
+            "name": "CNN",
+            "note": "Three convolution blocks"
+          }
+        ],
+        [
+          {
+            "name": "LSTM",
+            "note": "Reads the pattern over time"
+          }
+        ],
+        [
+          {
+            "name": "Species",
+            "note": "Most likely match"
+          }
+        ]
+      ]
+    },
     "github": "https://github.com/narem-sumanth/birdSpecies"
   }
 ]

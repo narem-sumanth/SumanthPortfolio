@@ -30,12 +30,14 @@ export function Workspace({
   socials,
   openables,
   sources,
+  resume,
   documents,
 }: {
   name: string;
   socials: SocialLink[];
   openables: Openable[];
   sources: SourceFile[];
+  resume?: string;
   documents: Record<WindowId, React.ReactNode>;
 }) {
   const route = useRoute();
@@ -53,7 +55,7 @@ export function Workspace({
   const asking = route.view === "ask";
 
   const program = programName(name);
-  const shell = React.useMemo(() => ({ openables, sources }), [openables, sources]);
+  const shell = React.useMemo(() => ({ openables, sources, resume }), [openables, sources, resume]);
   const currentSource = sources.find((source) => source.window === current);
   const showingSource = route.line !== undefined && currentSource !== undefined;
 
@@ -90,6 +92,10 @@ export function Workspace({
       const total = sources.reduce((sum, source) => sum + source.lines.length, 0);
       print(line, `Built ${program}: ${sources.length} files, ${total} lines.`);
       return build();
+    }
+    if (command.type === "resume") {
+      window.open(command.href, "_blank", "noopener");
+      return print(line, `Opened [my résumé](${command.href}) in a new tab.`);
     }
     if (command.type === "history") {
       const typed = chat.messages.filter((m) => m.role === "user").map((m) => `1. ${m.content}`);

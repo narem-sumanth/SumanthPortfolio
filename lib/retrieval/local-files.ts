@@ -29,6 +29,10 @@ export function projectDocument(project: Project): RetrievedDocument {
       project.role && `Role: ${project.role}`,
       project.highlights && `Highlights: ${project.highlights.join("; ")}`,
       `Technologies: ${project.technologies.join(", ")}`,
+      project.architecture &&
+        `Architecture, top to bottom: ${project.architecture.layers
+          .map((layer) => layer.map((part) => `${part.name} (${part.note})`).join(" + "))
+          .join(" -> ")}. ${project.architecture.caption ?? ""}`,
       `Topics: ${project.topics.join(", ")}`,
       project.live && `Live: ${project.live}`,
       project.github && `GitHub: ${project.github}`,
@@ -59,7 +63,7 @@ export class LocalFileSource implements SourceConnector {
         id: "profile",
         sourceKind: "portfolio",
         title: `${profile.name}'s Profile`,
-        content: `${profile.role}\n${profile.tagline}\n\n${profile.bio}`,
+        content: `${profile.role}\n${profile.tagline}\n\n${profile.bio}${profile.resume ? `\n\nRésumé (PDF): ${profile.resume}` : ""}`,
       },
       ...portfolio.getExperience().map(experienceDocument),
       ...portfolio.getProjects().map(projectDocument),

@@ -4,6 +4,11 @@
   "tagline": "Writes the code. Runs the cluster.",
   "bio": "I'm a software development engineer with 2+ years building and operating production systems. I started in frontend delivery and moved into owning backend and infrastructure. At Rever, I build FastAPI services with LLM and MCP integrations, deploy them to AWS ECS Fargate and Kubernetes, and look after the CI/CD, infrastructure as code, and alerting around them. I'm also the founder and sole engineer of Vizlyra, a commercial analytics SaaS that ships as both a cloud product and a self-hosted distribution.",
   "availability": "Software Development Engineer, Rever",
+  "seo": {
+    "title": "Sumanth Narem | Software Engineer (Python, AWS, Kubernetes)",
+    "description": "Software engineer at Rever building FastAPI and LLM services on AWS and Kubernetes. Founder of Vizlyra, an analytics SaaS. See the work or ask the AI."
+  },
+  "resume": "/sumanth-narem-resume.pdf",
   "socials": [
     { "label": "GitHub", "url": "https://github.com/narem-sumanth", "icon": "github" },
     { "label": "LinkedIn", "url": "https://www.linkedin.com/in/sumanth-narem", "icon": "linkedin" },

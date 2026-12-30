@@ -24,7 +24,16 @@ export interface Profile {
   tagline: string;
   bio: string;
   availability?: string;
+  /** Search result title (under 60 characters) and description (under 155). */
+  seo: { title: string; description: string };
+  /** Path of the résumé PDF under public/. */
+  resume?: string;
   socials: SocialLink[];
+}
+
+export interface FaqEntry {
+  question: string;
+  answer: string;
 }
 
 export interface ExperienceEntry {
@@ -77,6 +86,21 @@ export interface Certification {
   date: string;
 }
 
+export interface ProjectScreenshot {
+  /** Path under public/. */
+  src: string;
+  width: number;
+  height: number;
+  /** Describes the picture; also printed under it. */
+  caption: string;
+}
+
+export interface ProjectArchitecture {
+  /** Top to bottom. Parts in one layer sit side by side. */
+  layers: { name: string; note: string }[][];
+  caption?: string;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -86,6 +110,8 @@ export interface Project {
   highlights?: string[];
   technologies: string[];
   topics: string[];
+  screenshots?: ProjectScreenshot[];
+  architecture?: ProjectArchitecture;
   github?: string;
   live?: string;
   featured?: boolean;

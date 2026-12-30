@@ -1,4 +1,4 @@
-import type { ExperienceEntry, Profile, Project } from "@/types";
+import type { ExperienceEntry, FaqEntry, Profile, Project } from "@/types";
 import { LinkButton } from "@/components/ui";
 import { formatMonth, sentences } from "@/lib/format";
 import { projectSlug } from "@/lib/windows";
@@ -23,10 +23,12 @@ export function Readme({
   profile,
   experience,
   projects,
+  faq,
 }: {
   profile: Profile;
   experience: ExperienceEntry[];
   projects: Project[];
+  faq: FaqEntry[];
 }) {
   const job = experience.find((entry) => !entry.endDate);
   const product = projects.find((project) => project.role);
@@ -35,11 +37,16 @@ export function Readme({
   return (
     <article>
       <Heading as="h1">{profile.name}</Heading>
-      <p className="mt-8 max-w-[52ch] text-xl leading-snug">{lead}</p>
-      <p className="mt-5 max-w-[68ch]">{rest.join(" ")}</p>
+      <p className="mt-8 max-w-[68ch] font-bold">{lead}</p>
+      <p className="mt-4 max-w-[68ch]">{rest.join(" ")}</p>
 
       <div className="mt-9 flex flex-wrap gap-x-6 gap-y-5">
         <LinkButton href="#work">Read the work log</LinkButton>
+        {profile.resume && (
+          <LinkButton href={profile.resume} target="_blank">
+            Open my résumé
+          </LinkButton>
+        )}
         <AskButton question="Why should I hire you?">Why should I hire you?</AskButton>
       </div>
 
@@ -50,6 +57,16 @@ export function Readme({
           <Row href={`#projects/${projectSlug(product.id)}`} name={product.name} detail={product.role} />
         )}
       </ul>
+
+      <h2 className="mt-12 font-semibold text-key">Quick answers</h2>
+      <dl className="mt-3 max-w-[68ch] space-y-5">
+        {faq.map((entry) => (
+          <div key={entry.question}>
+            <dt className="font-semibold">{entry.question}</dt>
+            <dd className="mt-1 text-dim">{entry.answer}</dd>
+          </div>
+        ))}
+      </dl>
     </article>
   );
 }

@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Who is Sumanth Narem?",
+    "answer": "Sumanth Narem is a Software Development Engineer at Rever, with 2+ years building and running production systems. Sumanth is also the founder and sole engineer of Vizlyra, a commercial analytics SaaS."
+  },
+  {
+    "question": "What does Sumanth Narem do at Rever?",
+    "answer": "Since April 2025, Sumanth has built FastAPI services with LLM and MCP integrations at Rever, deployed them to AWS ECS Fargate and Kubernetes, and set up the CI/CD, infrastructure as code and alerting around them."
+  },
+  {
+    "question": "What is Vizlyra?",
+    "answer": "Vizlyra is an analytics and dashboard SaaS that turns Excel and CSV files into interactive dashboards without SQL, data modeling or DAX. It runs as a cloud product or self-hosted with Docker Compose."
+  },
+  {
+    "question": "What technologies does Sumanth Narem work with?",
+    "answer": "Mainly Python, FastAPI, TypeScript, Next.js and PostgreSQL, with AWS, Docker, Kubernetes, Helm and GitHub Actions for delivery, and Pydantic AI and MCP servers for LLM work."
+  },
+  {
+    "question": "How do I contact Sumanth Narem?",
+    "answer": "Email naremsumanth@gmail.com, send a message on LinkedIn, or use the contact form on this site."
+  }
+]

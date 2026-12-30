@@ -1,8 +1,9 @@
 import "server-only";
-import type { Certification, EducationEntry, ExperienceEntry, Profile, Project, Skill } from "@/types";
+import type { Certification, EducationEntry, ExperienceEntry, FaqEntry, Profile, Project, Skill } from "@/types";
 import certifications from "@/data/certifications.json";
 import education from "@/data/education.json";
 import experience from "@/data/experience.json";
+import faq from "@/data/faq.json";
 import profile from "@/data/profile.json";
 import projects from "@/data/projects.json";
 import skills from "@/data/skills.json";
@@ -19,6 +20,7 @@ export const portfolio = {
   getProjects: (): Project[] => projects,
   getSkills: () => skills as Skill[],
   getEducation: (): EducationEntry[] => education,
+  getFaq: (): FaqEntry[] => faq,
   getCertifications: (): Certification[] => certifications,
 };
 

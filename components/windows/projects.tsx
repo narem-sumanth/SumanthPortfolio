@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import type { Project } from "@/types";
 import { LinkButton } from "@/components/ui";
 import { useWorkspace } from "@/components/workspace/workspace-context";
@@ -7,6 +8,7 @@ import { track } from "@/lib/analytics";
 import { shortName } from "@/lib/cross-reference";
 import { cn } from "@/lib/utils";
 import { projectSlug } from "@/lib/windows";
+import { Architecture } from "./architecture";
 import { Heading } from "./heading";
 
 function Detail({ project }: { project: Project }) {
@@ -17,14 +19,40 @@ function Detail({ project }: { project: Project }) {
       <h3 className="text-2xl font-semibold leading-tight text-key">{project.name}</h3>
       {project.role && <p className="mt-1 font-semibold">{project.role}</p>}
       <p className="mt-4 max-w-[68ch]">{project.description}</p>
+      {project.screenshots && (
+        <ul className="mt-7 grid gap-6 sm:grid-cols-2">
+          {project.screenshots.map((shot, index) => (
+            <li key={shot.src} className={cn(index === 0 && "sm:col-span-2")}>
+              <a href={shot.src} {...external} className="group block">
+                {/* Already sized and compressed WebP, so there is nothing for the optimizer to do. */}
+                <Image
+                  src={shot.src}
+                  width={shot.width}
+                  height={shot.height}
+                  alt=""
+                  unoptimized
+                  className="h-auto w-full border-2 border-frame shadow-key"
+                />
+                <span className="mt-3 block text-sm group-hover:underline group-hover:underline-offset-4">{shot.caption}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       {project.highlights && (
-        <ul className="tree mt-4 max-w-[72ch]">
+        <ul className="tree mt-7 max-w-[72ch]">
           {project.highlights.map((highlight) => (
             <li key={highlight}>{highlight}</li>
           ))}
         </ul>
       )}
-      <p className="mt-5 text-sm text-dim">{project.technologies.join(", ")}</p>
+      {project.architecture && (
+        <section className="mt-10">
+          <h4 className="mb-4 font-semibold text-key">How it&rsquo;s built</h4>
+          <Architecture architecture={project.architecture} />
+        </section>
+      )}
+      <p className="mt-8 text-sm text-dim">{project.technologies.join(", ")}</p>
       <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-5">
         {project.live && (
           <LinkButton href={project.live} {...external} onClick={() => track("live_demo_clicked", { project: project.id })}>
