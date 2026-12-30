@@ -40,9 +40,10 @@ app/                 # Routes only: page, layout, metadata, global CSS
 └── api/             # Route handlers: chat (SSE), contact, health
 components/
 ├── ui/              # Reusable primitives, imported from "@/components/ui"
-├── layout/          # Site-wide chrome: theme, command palette
-├── home/            # Landing page sections
-└── chat/            # AI chat side panel and its use-chat hook
+├── layout/          # Theme provider
+├── workspace/       # The one-screen shell: compile screen, menu bar, status bar, URL-hash routing
+├── windows/         # Contents of each window: readme, work, projects, stack, ...
+└── terminal/        # AI chat as a terminal, its commands' output, use-chat hook
 lib/                 # Everything that isn't a component
 ├── chat/            # Chat pipeline, tools, system prompt
 ├── llm/             # LLM providers: NVIDIA, mock, fallback
@@ -87,13 +88,14 @@ Request:  Route handler (rate limit, readJson, Zod) → lib/ → data or externa
 - React components go in `components/`, grouped by area. Everything else goes in `lib/`, shared types in `types/`. Don't add new top-level code folders.
 - Prefer one file over a folder; add a folder only once an area has several files.
 - `lib/` holds both server and browser code. Modules that touch env, data or secrets start with `import "server-only"`, so importing them from a client component fails the build.
-- Import from the file itself (`@/components/chat/chat-input`). The only index files are `components/ui`, `lib/llm` and `types`.
+- Import from the file itself (`@/components/terminal/terminal`). The only index files are `components/ui`, `lib/llm` and `types`.
 - File names are kebab-case.
 
 ## Shared Code
 
 - `types/` — source of truth for domain entities (`domain.ts`) and API contracts (`api.ts`)
-- `components/ui/` — shadcn-style primitives with no feature knowledge; use the design tokens
+- `components/ui/` — text-mode primitives (window, button, field, popover) with no feature knowledge; use the design tokens
+- `lib/windows.ts` — the list of windows and the URL-hash format; `lib/terminal.ts` — terminal commands; `lib/themes.ts` — colour schemes
 - `lib/utils.ts` — `cn()` class name helper
 - `lib/api-client.ts` — `apiClient`: same-origin contact submit + SSE chat stream. Browser-side only; server components don't need it
 - `app/tokens.css` — design tokens as CSS custom properties; `app/theme.css` maps them to Tailwind utilities
@@ -304,7 +306,7 @@ Use this table when a problem statement arrives — go directly to the right fil
 | Web search not working | `lib/retrieval/google-search.ts`, `.env` `GOOGLE_SEARCH_*` |
 | Rate-limit 429 errors | `lib/rate-limit.ts` |
 | Type error after data change | `types/domain.ts` — update type first, then `data/*.json` |
-| SSE events not reaching UI | `lib/api-client.ts`, `components/chat/use-chat.ts` |
+| SSE events not reaching UI | `lib/api-client.ts`, `components/terminal/use-chat.ts` |
 | Live-ticker labels wrong | `lib/chat/pipeline.ts` `*_LABELS` arrays |
 | Follow-up questions missing | `extractFollowUps()` in `lib/chat/pipeline.ts`, system prompt `__FOLLOWUPS__` instruction |
 

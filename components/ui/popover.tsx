@@ -6,24 +6,22 @@ import { cn } from "@/lib/utils";
 
 export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
-export const PopoverAnchor = PopoverPrimitive.Anchor;
+export const PopoverClose = PopoverPrimitive.Close;
 
-export const PopoverContent = React.forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "start", sideOffset = 8, ...props }, ref) => (
-  <PopoverPrimitive.Portal>
-    <PopoverPrimitive.Content
-      ref={ref}
-      align={align}
-      sideOffset={sideOffset}
-      className={cn(
-        "z-50 min-w-[12rem] rounded-lg border border-border bg-floating p-1 text-foreground shadow-floating " +
-          "animate-fade-in focus-visible:outline-none",
-        className,
-      )}
-      {...props}
-    />
-  </PopoverPrimitive.Portal>
-));
-PopoverContent.displayName = "PopoverContent";
+/** A pull-down menu box: bar colours, one ruled line inside the edge, hard shadow. */
+export function PopoverContent({
+  className,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>) {
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content
+        className={cn("z-50 bg-bar p-1.5 text-bar-ink shadow-hard focus-visible:outline-none", className)}
+        {...props}
+      >
+        <div className="border border-bar-ink/60 py-1">{children}</div>
+      </PopoverPrimitive.Content>
+    </PopoverPrimitive.Portal>
+  );
+}

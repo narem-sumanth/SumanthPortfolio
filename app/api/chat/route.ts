@@ -53,7 +53,7 @@ export async function POST(request: Request) {
         if (!closed) controller.close();
       }
     },
-    // The visitor closed the panel or navigated away mid-answer.
+    // The visitor cleared the terminal or left mid-answer.
     cancel() {
       closed = true;
       clearInterval(heartbeat);

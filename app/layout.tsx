@@ -1,39 +1,24 @@
-import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
-import { TooltipProvider } from "@/components/ui";
-import { AppChrome } from "@/components/layout/app-chrome";
+import type { Metadata, Viewport } from "next";
+import { Red_Hat_Mono, VT323 } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { BOOT_SCRIPT } from "@/lib/boot";
 import { getMetadata } from "./metadata";
-import { portfolio } from "@/lib/portfolio";
 import "./globals.css";
 
-// Variable font (weight omitted on purpose — loads the full wght range) with
-// the extra `wdth` axis, so display type can be set at a condensed stretch
-// via `font-stretch` while body text stays at its normal width.
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-display",
-  display: "swap",
-});
+const text = Red_Hat_Mono({ subsets: ["latin"], variable: "--font-text", display: "swap" });
+const pixel = VT323({ subsets: ["latin"], weight: "400", variable: "--font-pixel", display: "swap" });
 
 export const metadata: Metadata = getMetadata();
 
+// The page is one fixed screen, so the on-screen keyboard has to shrink it rather than cover the prompt.
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-scroll-behavior="smooth"
-      className={`dark ${archivo.variable}`}
-      style={{ backgroundColor: "rgb(7,18,13)" }}
-    >
+    <html lang="en" suppressHydrationWarning className={`${text.variable} ${pixel.variable}`}>
       <body>
-        <ThemeProvider>
-          <TooltipProvider delayDuration={200}>
-            <AppChrome profile={portfolio.getProfile()}>{children}</AppChrome>
-          </TooltipProvider>
-        </ThemeProvider>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

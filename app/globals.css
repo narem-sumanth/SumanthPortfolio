@@ -2,79 +2,145 @@
 @import "./tokens.css";
 @import "./theme.css";
 
-/* Global concerns only — component styling lives in Tailwind classes. */
-
-@layer base {
-  * {
-    border-color: rgb(var(--border));
-  }
-}
-
-/* Dark background set unconditionally — we only ever render in dark mode.
-   This prevents any flash of the light-theme surface colour before the
-   next-themes `dark` class is applied client-side. */
-html {
-  background-color: rgb(7 18 13);
-}
+/* Global concerns, plus the text-mode shapes utilities can't express. */
 
 body {
-  background-color: rgb(var(--surface-base));
-  color: rgb(var(--foreground));
-  font-family: var(--font-sans);
+  background-color: var(--desk);
+  color: var(--ink);
+  font-family: var(--font-text), ui-monospace, Menlo, monospace;
+  font-size: 0.9375rem;
+  font-weight: 450;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background-color: rgb(var(--accent) / 0.25);
-  color: rgb(var(--foreground));
+  background-color: var(--select);
+  color: var(--select-ink);
 }
 
-:root[data-theme="dark"] ::selection,
-:root.dark ::selection {
-  background-color: rgb(var(--accent) / 0.35);
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--key);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 * {
+  scrollbar-color: var(--frame) transparent;
   scrollbar-width: thin;
 }
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background-color: rgb(var(--border-strong));
-  border-radius: 999px;
-  border: 2px solid rgb(var(--surface-base));
+
+/* The dotted fill behind the windows. */
+.desk {
+  background-color: var(--desk);
+  background-image:
+    radial-gradient(var(--desk-dot) 1px, transparent 1.2px), radial-gradient(var(--desk-dot) 1px, transparent 1.2px);
+  background-position:
+    0 0,
+    3px 3px;
+  background-size: 6px 6px;
 }
 
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+/* The compile screen, when BOOT_SCRIPT decided to skip it. */
+[data-built] .boot {
   display: none;
 }
 
-html {
-  scroll-behavior: smooth;
+#prompt {
+  caret-shape: block;
+}
+
+/* Window frame: a single line at rest, a double line on the window in use. */
+.win-frame {
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--frame);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.workspace:not(:has(.win-terminal:focus-within)) .win-doc .win-frame,
+.win-terminal:focus-within .win-frame {
+  inset: 7px;
+  border: 5px double var(--frame);
+  opacity: 1;
+}
+
+/* Tree connectors: a branch for every item, an elbow for the last. */
+.tree > li {
+  position: relative;
+  padding: 0.3rem 0 0.3rem 1.75rem;
+}
+.tree > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1rem;
+  height: 1.1rem;
+  border-left: 1px solid var(--dim);
+  border-bottom: 1px solid var(--dim);
+}
+.tree > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.1rem;
+  bottom: 0;
+  border-left: 1px solid var(--dim);
+}
+
+/* Markdown answers in the terminal. */
+.answer > * + * {
+  margin-top: 0.75rem;
+}
+.answer :is(ul, ol) {
+  padding-left: 1.4rem;
+}
+.answer ul {
+  list-style: "- ";
+}
+.answer ol {
+  list-style: decimal;
+}
+.answer li + li {
+  margin-top: 0.25rem;
+}
+.answer :is(h1, h2, h3, h4, strong) {
+  color: var(--key);
+  font-weight: 600;
+}
+.answer a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.answer code {
+  color: var(--key);
+}
+.answer pre {
+  overflow-x: auto;
+  background: var(--well);
+  padding: 0.75rem;
+}
+.answer table {
+  display: block;
+  overflow-x: auto;
+}
+.answer :is(th, td) {
+  padding: 0.15rem 1rem 0.15rem 0;
+  text-align: left;
+  vertical-align: top;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -1,119 +1,78 @@
 /*
- * Design tokens — the single source of truth for color, radius and shadow
- * across the product. Components consume these via Tailwind utility
- * classes (see theme.css), never by hardcoding hex values.
+ * Colour tokens. Three text-mode schemes share one set of names; theme.css
+ * turns the names into Tailwind utilities. Switch with data-theme on <html>.
  *
- * Flat surface model — surfaces are told apart by fill and a 1px hairline
- * border, never by drop shadows or embossed/inset bevels:
- *   base      → page background
- *   elevated  → section/panel background, one step up from base
- *   raised    → cards, buttons at rest
- *   inset     → recessed fills: inputs, wells
- *   floating  → popovers, dropdowns, tooltips (soft ambient shadow only)
- *   overlay   → modal/dialog backdrops and surfaces
+ *   desk    the patterned surface behind the windows
+ *   win     document windows            ink / dim / key / link sit on it
+ *   bar     menu bar and status bar     bar-ink / bar-hot sit on it
+ *   panel   raised dialogs              panel-ink sits on it
+ *   select  the highlighted row, primary buttons
  */
 
 :root {
-  /* --font-display is injected by next/font in app/layout.tsx;
-     the --font-sans / --radius-* Tailwind theme values live in theme.css */
-
-  /* White ground, dark algae-green ink — the same scheme as data-field="white". */
-  --surface-base: 255 255 255;
-  --surface-elevated: 243 245 242;
-  --surface-raised: 232 236 231;
-  --surface-inset: 243 245 242;
-  --surface-floating: 250 251 250;
-  --surface-overlay: 252 252 252;
-
-  --foreground: 7 18 13;
-  --foreground-muted: 58 72 63;
-  --foreground-subtle: 98 110 101;
-
-  --border: 226 230 225;
-  --border-strong: 200 206 199;
-
-  --accent: 7 18 13;
-  --accent-foreground: 255 255 255;
-  --accent-soft: 232 236 231;
-
-  --success: 74 128 82;
-  --warning: 163 122 53;
-  --danger: 158 58 51;
-
-  --shadow-color: 20 20 20;
-  --shadow-button-raw: 0 2px 6px 1px rgb(var(--shadow-color) / 0.07), 0 1px 3px 1px rgb(var(--shadow-color) / 0.05);
-  --shadow-floating-raw: 0 8px 24px rgb(var(--shadow-color) / 0.08), 0 1px 4px rgb(var(--shadow-color) / 0.04);
-  --shadow-overlay-raw: 0 20px 48px rgb(var(--shadow-color) / 0.14);
-
-  color-scheme: light;
-}
-
-:root[data-theme="dark"],
-:root.dark {
-  /* Dark algae-green ground, white ink, white accent. Two colours only: green and white. */
-  --surface-base: 7 18 13;
-  --surface-elevated: 12 26 19;
-  --surface-raised: 19 36 27;
-  --surface-inset: 4 12 8;
-  --surface-floating: 25 44 33;
-  --surface-overlay: 14 29 21;
-
-  --foreground: 255 255 255;
-  --foreground-muted: 196 208 200;
-  --foreground-subtle: 138 156 145;
-
-  --border: 19 36 27;
-  --border-strong: 34 58 44;
-
-  --accent: 255 255 255;
-  --accent-foreground: 7 18 13;
-  --accent-soft: 26 44 31;
-
-  --success: 110 186 120;
-  --warning: 214 165 90;
-  --danger: 230 110 98;
-
-  --shadow-color: 0 0 0;
-  --shadow-button-raw: 0 3px 12px 2px rgb(var(--shadow-color) / 0.5), 0 1px 4px 1px rgb(var(--shadow-color) / 0.35);
-  --shadow-floating-raw: 0 16px 40px rgb(var(--shadow-color) / 0.7), 0 2px 8px rgb(var(--shadow-color) / 0.5);
-  --shadow-overlay-raw: 0 24px 64px rgb(var(--shadow-color) / 0.8);
-
+  --desk: #0a1270;
+  --desk-dot: #3947c4;
+  --win: #0d18a6;
+  --well: #091080;
+  --frame: #dfe3ff;
+  --ink: #eceeff;
+  --dim: #b4bcff;
+  --key: #ffe14d;
+  --link: #74ecff;
+  --bar: #d0d3de;
+  --bar-ink: #11131f;
+  --bar-hot: #b0002a;
+  --panel: #d0d3de;
+  --panel-ink: #11131f;
+  --panel-dim: #434860;
+  --select: #74ecff;
+  --select-ink: #080d52;
+  --alert: #ffb0a8;
+  --shadow: rgb(2 4 40 / 0.6);
   color-scheme: dark;
 }
 
-/*
- * Field scopes — a section can flip the whole field colour on purpose by
- * setting data-field. Every token is redefined, so utilities (bg-base,
- * text-foreground, bg-accent, ...) keep working unchanged inside it.
- * Selectors carry :root so they outrank the :root.dark block above.
- */
-/* Pure white ground — the hybrid counterpart to the dark algae-green default.
-   Sections that set data-field="white" flip every token (bg-base,
-   text-foreground, border, accent, …) so utilities keep working unchanged
-   inside them. The ink is the site's own dark green, not a neutral black, so
-   white sections read as the same palette inverted. Surface steps carry a
-   faint green tint and are deep enough for cards to show against white;
-   subtle text stays above 4.5:1 on white. */
-:root [data-field="white"] {
-  --surface-base: 255 255 255;
-  --surface-elevated: 243 245 242;
-  --surface-raised: 232 236 231;
-  --surface-inset: 243 245 242;
-  --surface-floating: 250 251 250;
-  --surface-overlay: 252 252 252;
+:root[data-theme="night"] {
+  --desk: #0c0d12;
+  --desk-dot: #262936;
+  --win: #15171f;
+  --well: #0d0e14;
+  --frame: #6b7189;
+  --ink: #e2e4ee;
+  --dim: #a0a6bb;
+  --key: #ffb45e;
+  --link: #86c5ff;
+  --bar: #262936;
+  --bar-ink: #e2e4ee;
+  --bar-hot: #ffb45e;
+  --panel: #262936;
+  --panel-ink: #e2e4ee;
+  --panel-dim: #b3b8cb;
+  --select: #ffb45e;
+  --select-ink: #1b1206;
+  --alert: #ff9c92;
+  --shadow: rgb(0 0 0 / 0.6);
+}
 
-  --foreground: 7 18 13;
-  --foreground-muted: 58 72 63;
-  --foreground-subtle: 98 110 101;
-
-  --border: 226 230 225;
-  --border-strong: 200 206 199;
-
-  --accent: 7 18 13;
-  --accent-foreground: 255 255 255;
-  --accent-soft: 232 236 231;
-
-  --danger: 150 40 30;
-
+:root[data-theme="paper"] {
+  --desk: #c4c9d4;
+  --desk-dot: #a7aebd;
+  --win: #ffffff;
+  --well: #eef0f5;
+  --frame: #3a4058;
+  --ink: #1a1d2b;
+  --dim: #555b73;
+  --key: #0d18a6;
+  --link: #a80f3c;
+  --bar: #1a1d2b;
+  --bar-ink: #eef0f5;
+  --bar-hot: #ffe14d;
+  --panel: #e3e6ee;
+  --panel-ink: #1a1d2b;
+  --panel-dim: #4c5269;
+  --select: #0d18a6;
+  --select-ink: #ffffff;
+  --alert: #b3261e;
+  --shadow: rgb(26 29 43 / 0.35);
   color-scheme: light;
 }

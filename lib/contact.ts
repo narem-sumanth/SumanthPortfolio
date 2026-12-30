@@ -49,7 +49,7 @@ async function dispatchContactWebhook(submission: ContactInput & { id: string })
 
 export class ContactValidationError extends Error {}
 
-/** Single implementation shared by the chat inline form and the landing page contact section. */
+/** Single implementation shared by the terminal and the contact window. */
 export async function createContactRequest(payload: unknown): Promise<{ id: string }> {
   const parsed = contactSchema.safeParse(payload);
   if (!parsed.success) {

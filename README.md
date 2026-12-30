@@ -1,6 +1,6 @@
 # Sumanth AI — AI-First Personal Portfolio
 
-An intelligent portfolio where the **AI chat is the primary interface**. Ask about experience, skills, or projects — it answers from verified, version-controlled data, never hallucinated. The portfolio renders at `/`; the AI chat opens over it as a slide-over side panel, not a separate route.
+An intelligent portfolio where the **AI chat is the primary interface**. Ask about experience, skills, or projects — it answers from verified, version-controlled data, never hallucinated. The portfolio renders at `/` as a text-mode IDE: numbered windows for the content, with the AI chat docked beside them as a terminal.
 
 ---
 
@@ -30,7 +30,7 @@ Open **http://localhost:3030**. No `NVIDIA_API_KEY`? The chat still works — `M
 | **Package Manager** | **pnpm@11.20.0** | Fast, disk-efficient, strict dependency resolution |
 | **Language** | TypeScript (strict) | End-to-end type safety from API contracts → UI components |
 | **Styling** | Tailwind CSS + Design Tokens | Utility-first, consistent design system via `app/tokens.css` |
-| **UI Primitives** | shadcn/ui (customized in `components/ui`) | Accessible, copy-pasteable components — no runtime dependency on a component library |
+| **UI Primitives** | Own text-mode set in `components/ui` | Window, button, field; Radix only for the pull-down menus |
 | **API Client** | Custom typed client (`lib/api-client.ts`) | Typed contact + SSE chat calls, abort signals — no `fetch` in components |
 | **Validation** | Zod | Validates request bodies and environment variables |
 | **Logging** | Pino | Structured JSON logs |
@@ -64,9 +64,10 @@ app/                 # Routes only: page, layout, metadata, global CSS
 └── api/             # Route handlers: chat (SSE), contact, health
 components/
 ├── ui/              # Reusable primitives, imported from "@/components/ui"
-├── layout/          # Site-wide chrome: theme, command palette
-├── home/            # Landing page sections
-└── chat/            # AI chat side panel and its use-chat hook
+├── layout/          # Theme provider
+├── workspace/       # The one-screen shell: compile screen, menu bar, status bar, URL-hash routing
+├── windows/         # Contents of each window: readme, work, projects, stack, ...
+└── terminal/        # AI chat as a terminal, its commands' output, use-chat hook
 lib/                 # Everything that isn't a component
 ├── chat/            # Chat pipeline, tools, system prompt
 ├── llm/             # LLM providers: NVIDIA, mock, fallback

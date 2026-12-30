@@ -59,7 +59,6 @@ export function getMetadata(): Metadata {
       images: [ogImage],
     },
     robots: { index: true, follow: true },
-    icons: [{ url: "/hi.png", type: "image/png" }],
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   };
 }

@@ -6,9 +6,11 @@ This is not a portfolio with a chatbot bolted on, nor a chatbot with a
 portfolio bolted on — the two are one surface. `/` renders the portfolio
 (profile, experience, skills, projects, certifications, education) server-side
 from the same data the chat pipeline reads. The AI chat is not a
-separate route or mode; it's a slide-over side panel (`ChatPanelProvider` /
-`ChatSidePanel`) that opens over the portfolio from the "Ask AI" button or the
-floating action button, and collapses back without a navigation. A legacy
+separate mode; it's a terminal docked beside the open window
+(`components/terminal`), which takes plain questions and a few commands
+(`lib/terminal.ts`). `Workspace` shows one window at a time, chosen by the URL
+hash (`#work`, `#projects/vizlyra`, or `#work:12` for line 12 of its code); below the `lg` breakpoint the terminal is
+a window of its own at `#ask`. Every window is in the server-rendered HTML. A legacy
 `/portfolio` route existed briefly during the migration off a two-route
 chat/portfolio mode-switcher; it has been removed now that the portfolio is
 the only route.
@@ -40,8 +42,8 @@ module boundaries that mirror the intended separation:
 
 - `app/` — routing only: root layout, the portfolio page, route handlers, robots/sitemap.
 - `components/` — all React components, grouped by area: `ui` (primitives),
-  `layout` (theme, command palette), `home` (landing page sections), `chat`
-  (the side panel).
+  `layout` (theme), `workspace` (the one-screen shell), `windows` (what each
+  window shows), `terminal` (the AI chat).
 - `lib/` — everything else: portfolio data access, the chat pipeline, LLM
   providers, retrieval sources, contact handling, small helpers.
 - `types/` — shared domain and API types.

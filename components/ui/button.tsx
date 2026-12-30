@@ -1,59 +1,17 @@
-"use client";
-
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-/** Flat button at rest, told apart by fill alone — a soft shadow appears only on hover, never at rest. */
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium " +
-    "cursor-pointer transition duration-300 ease-out select-none disabled:cursor-not-allowed disabled:opacity-45 " +
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 " +
-    "focus-visible:ring-offset-base",
-  {
-    variants: {
-      variant: {
-        primary:
-          "bg-accent text-accent-foreground not-disabled:hover:bg-accent/90 not-disabled:hover:shadow-floating not-disabled:active:bg-accent/80",
-        secondary:
-          "bg-elevated text-foreground not-disabled:hover:border-border-strong not-disabled:hover:shadow-floating not-disabled:active:bg-inset",
-        ghost: "text-foreground-muted not-disabled:hover:bg-elevated not-disabled:hover:text-foreground",
-        outline: "text-foreground not-disabled:hover:bg-elevated not-disabled:active:bg-inset",
-        danger:
-          "bg-danger text-white not-disabled:hover:bg-danger/90 not-disabled:hover:shadow-floating not-disabled:active:bg-danger/80",
-      },
-      size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-9 px-4",
-        lg: "h-11 px-6 text-base",
-        icon: "h-9 w-9 p-0",
-      },
-    },
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-    },
-  },
-);
+/** A text-mode push button: a solid block whose hard shadow closes up when it is pressed. */
+export const buttonClass =
+  "inline-flex min-h-10 items-center justify-center bg-select px-5 py-1.5 font-semibold text-select-ink shadow-key " +
+  "transition-[transform,box-shadow] duration-75 hover:underline hover:underline-offset-4 " +
+  "active:translate-x-1 active:translate-y-1 active:shadow-none " +
+  "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:no-underline";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+export function Button({ className, type = "button", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type={type} className={cn(buttonClass, className)} {...props} />;
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return <Comp ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props} />;
-  },
-);
-Button.displayName = "Button";
-
-export const IconButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "ghost", ...props }, ref) => (
-    <Button ref={ref} variant={variant} size="icon" className={cn("rounded-full", className)} {...props} />
-  ),
-);
-IconButton.displayName = "IconButton";
+export function LinkButton({ className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return <a className={cn(buttonClass, className)} {...props} />;
+}

@@ -64,7 +64,7 @@ export async function loadChatHistory<T>(): Promise<T | null> {
   }
 }
 
-// Clears stored conversation (Clear chat action).
+// Clears stored conversation (the terminal's `clear` command).
 export function clearChatHistory(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);

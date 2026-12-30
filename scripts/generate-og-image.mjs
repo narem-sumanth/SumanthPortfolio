@@ -31,16 +31,15 @@ function arg(flag) {
 const outPath = resolve(process.cwd(), arg("--out") ?? resolve(ROOT, "public/og-image.png"));
 const fontPath = arg("--font");
 
-// Dark-theme tokens from app/tokens.css
+// Turbo scheme from app/tokens.css
 const C = {
-  bg: "rgb(4 12 8)", // surface-inset: darker than the page base so the card reads deep
-  glow: "rgb(7 18 13)", // surface-base, used only for the subtle top-right glow
-  raised: "rgb(19 36 27)",
-  border: "rgb(34 58 44)",
-  fg: "rgb(255 255 255)",
-  muted: "rgb(196 208 200)",
-  subtle: "rgb(138 156 145)",
-  success: "rgb(110 186 120)",
+  desk: "#0a1270",
+  win: "#0d18a6",
+  frame: "#dfe3ff",
+  ink: "#eceeff",
+  key: "#ffe14d",
+  bar: "#d0d3de",
+  barInk: "#11131f",
 };
 
 const profile = JSON.parse(await readFile(resolve(ROOT, "data/profile.json"), "utf8"));
@@ -50,66 +49,46 @@ const tagline = profile.tagline ?? "";
 const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 const github = profile.socials?.find((s) => s.icon === "github")?.url?.replace(/^https?:\/\//, "");
 
-const chips = ["FastAPI", "MCP", "AWS", "Docker", "Kubernetes", "CI/CD", "Next.js"];
-
-const chip = (label) =>
-  h(
-    "div",
+const row = (style, ...children) => h("div", { style: { display: "flex", ...style } }, ...children);
+const bar = (left, right) =>
+  row(
     {
-      key: label,
-      style: {
-        display: "flex",
-        padding: "8px 18px",
-        borderRadius: 999,
-        border: `1px solid ${C.border}`,
-        background: C.raised,
-        color: C.muted,
-        fontSize: 22,
-      },
+      height: 56,
+      padding: "0 32px",
+      alignItems: "center",
+      justifyContent: "space-between",
+      background: C.bar,
+      color: C.barInk,
+      fontSize: 26,
     },
-    label,
+    row({}, left),
+    row({}, right),
   );
 
-const tree = h(
-  "div",
-  {
-    style: {
-      width: "100%",
-      height: "100%",
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "space-between",
-      padding: "72px 80px",
-      background: C.bg,
-      backgroundImage: `radial-gradient(circle at 85% 15%, ${C.glow} 0%, ${C.bg} 55%)`,
-      color: C.fg,
-      fontFamily: "OG",
-    },
-  },
-  // Top: terminal-style prompt + site URL
-  h(
-    "div",
-    { style: { display: "flex", justifyContent: "space-between", alignItems: "center", color: C.subtle, fontSize: 24 } },
-    h(
-      "div",
-      { style: { display: "flex", alignItems: "center", gap: 14 } },
-      h("div", { style: { width: 14, height: 14, borderRadius: 999, background: C.success } }),
-      h("div", { style: { display: "flex" } }, "$ kubectl get engineer --output=portfolio"),
+// The site's own screen: menu bar, one double-framed window, status bar.
+const tree = row(
+  { width: "100%", height: "100%", flexDirection: "column", background: C.desk, fontFamily: "OG" },
+  bar(name, site || github || ""),
+  row(
+    { flex: 1, margin: 24, padding: 10, background: C.win },
+    row(
+      { flex: 1, padding: 4, border: `2px solid ${C.frame}` },
+      row(
+        {
+          flex: 1,
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "0 52px",
+          border: `2px solid ${C.frame}`,
+          color: C.ink,
+        },
+        row({ fontSize: 124, letterSpacing: -4, lineHeight: 1, color: C.key }, name),
+        row({ marginTop: 32, fontSize: 42 }, role),
+        row({ marginTop: 10, fontSize: 32 }, tagline),
+      ),
     ),
-    h("div", { style: { display: "flex", whiteSpace: "nowrap" } }, site || github || ""),
   ),
-  // Middle: name, role, tagline
-  h(
-    "div",
-    { style: { display: "flex", flexDirection: "column", gap: 18 } },
-    h("div", { style: { display: "flex", fontSize: 92, fontWeight: 700, letterSpacing: -3, lineHeight: 1 } }, name),
-    h("div", { style: { display: "flex", fontSize: 38, color: C.muted } }, role),
-    tagline
-      ? h("div", { style: { display: "flex", fontSize: 30, color: C.success, marginTop: 6 } }, tagline)
-      : null,
-  ),
-  // Bottom: stack chips
-  h("div", { style: { display: "flex", flexWrap: "wrap", gap: 12 } }, ...chips.map(chip)),
+  bar("README.MD", "C:\\>ask me anything"),
 );
 
 const fonts = fontPath
