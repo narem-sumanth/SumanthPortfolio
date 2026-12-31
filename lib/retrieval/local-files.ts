@@ -1,6 +1,7 @@
 import "server-only";
 import type { ExperienceEntry, Project, Skill } from "@/types";
 import { portfolio } from "@/lib/portfolio";
+import { SITE_URL } from "@/lib/site-url";
 import type { RetrievedDocument, SourceConnector } from "./types";
 
 export function experienceDocument(exp: ExperienceEntry): RetrievedDocument {
@@ -34,8 +35,8 @@ export function projectDocument(project: Project): RetrievedDocument {
           .map((layer) => layer.map((part) => `${part.name} (${part.note})`).join(" + "))
           .join(" -> ")}. ${project.architecture.caption ?? ""}`,
       `Topics: ${project.topics.join(", ")}`,
-      project.live && `Live: ${project.live}`,
-      project.github && `GitHub: ${project.github}`,
+      `Live: ${project.live ?? "no link listed"}`,
+      `GitHub: ${project.github ?? "no public repository"}`,
     ]
       .filter(Boolean)
       .join("\n"),
@@ -63,7 +64,16 @@ export class LocalFileSource implements SourceConnector {
         id: "profile",
         sourceKind: "portfolio",
         title: `${profile.name}'s Profile`,
-        content: `${profile.role}\n${profile.tagline}\n\n${profile.bio}${profile.resume ? `\n\nRésumé (PDF): ${profile.resume}` : ""}`,
+        content: [
+          profile.role,
+          profile.tagline,
+          profile.bio,
+          `This portfolio website: ${SITE_URL}`,
+          profile.resume && `Résumé (PDF): ${SITE_URL}${profile.resume}`,
+          ...profile.socials.map((social) => `${social.label}: ${social.url.replace("mailto:", "")}`),
+        ]
+          .filter(Boolean)
+          .join("\n"),
       },
       ...portfolio.getExperience().map(experienceDocument),
       ...portfolio.getProjects().map(projectDocument),

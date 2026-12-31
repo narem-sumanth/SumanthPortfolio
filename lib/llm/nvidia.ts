@@ -30,7 +30,7 @@ export class NvidiaProvider implements LLMProvider {
         model: this.options.model,
         messages,
         stream: true,
-        temperature: 0.4,
+        temperature: 0.2, // Low on purpose: answers are facts about a person.
         max_tokens: 4096,
         thinking: this.options.enableThinking,
       }),

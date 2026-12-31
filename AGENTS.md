@@ -239,7 +239,7 @@ User message
 
 | Intent | Triggers | Retrieval |
 |--------|----------|-----------|
-| `chitchat` | Short greetings/acks ("ok", "thanks", "hi") | Skip — no retrieval |
+| `chitchat` | Short greetings/acks ("ok", "thanks", "hi") | No search; baseline facts only |
 | `contact` | "contact", "reach out", "email me", "hire me" | Contact-flow UI trigger |
 | `github` | "github", "repo", "repository" | GitHub source |
 | `project` | "project", "built", "kubernetes", "deploy" | Portfolio matches + all projects + GitHub |
@@ -247,7 +247,7 @@ User message
 | `skills` | "skill", "technology", "stack", "proficient" | Skills data |
 | `general` | Anything else | All selected sources |
 
-**Key rule**: `chitchat` bypasses all retrieval — the model replies from conversational context only. This prevents unnecessary source fetches for acknowledgments.
+**Key rule**: `chitchat` and `contact` skip source searches, but **every** turn still gets the full `data/` portfolio in `<context>`. Never send the model an empty context: with no facts it invents them (it once claimed a made-up project). Only searched matches are cited as sources.
 
 ### Pipeline Event Types
 

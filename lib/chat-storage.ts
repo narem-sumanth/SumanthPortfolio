@@ -5,7 +5,8 @@
  * Key in localStorage too — prevents plaintext in inspector, not a security boundary.
  */
 
-const STORAGE_KEY = "portfolio-chat:v1";
+// Raise the version to drop saved conversations, e.g. ones holding a wrong answer.
+const STORAGE_KEY = "portfolio-chat:v2";
 const KEY_STORAGE_KEY = "portfolio-chat:key:v1";
 
 function toBase64(bytes: ArrayBuffer | Uint8Array): string {

@@ -3,7 +3,7 @@
     "id": "proj-vizlyra",
     "name": "Vizlyra",
     "role": "Founder & Sole Engineer",
-    "description": "A commercial analytics and dashboard SaaS that turns Excel and CSV files into interactive dashboards without SQL, data modeling, or DAX.",
+    "description": "An analytics platform for everyone who works in spreadsheets. It checks and cleans Excel and CSV data, lets you edit it in a built-in sheet editor, builds dashboards by hand or with an AI assistant, freezes them into dated reports, and shares them in workspaces. It runs in the cloud or on your own server.",
     "highlights": [
       "Developed the backend in FastAPI with Pydantic AI for LLM orchestration, PostgreSQL storage, and scheduled jobs for email delivery and data cleanup.",
       "Engineered an automated data quality pipeline and an in-browser spreadsheet engine supporting formula columns, pivots, SQL querying, and version history.",
@@ -27,6 +27,9 @@
       "ai",
       "analytics",
       "dashboards",
+      "data-cleaning",
+      "spreadsheets",
+      "reports",
       "saas",
       "self-hosted"
     ],

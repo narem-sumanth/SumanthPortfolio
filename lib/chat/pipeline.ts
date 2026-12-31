@@ -1,7 +1,7 @@
 import "server-only";
 import type { ChatAction, ChatResponse, ChatSourceOption, ChatWidget } from "@/types";
 import { portfolio } from "@/lib/portfolio";
-import { experienceDocument, projectDocument, skillsDocument } from "@/lib/retrieval/local-files";
+import { experienceDocument, localFileSource, projectDocument, skillsDocument } from "@/lib/retrieval/local-files";
 import type { RetrievedDocument } from "@/lib/retrieval/types";
 import { logger } from "@/lib/logger";
 import { llmProvider, type LLMMessage } from "@/lib/llm";
@@ -109,6 +109,9 @@ function extractFollowUps(answer: string): { answer: string; followUps: string[]
   }
 }
 
+/** Shown when the model returns nothing, or only follow-up questions, so a reply is never blank. */
+const EMPTY_ANSWER = "I'm here. Ask me about my work, my projects or my skills.";
+
 export interface PipelineRequest {
   message: string;
   history: LLMMessage[];
@@ -136,8 +139,7 @@ export async function runChatPipeline(request: PipelineRequest, emit: (event: Pi
 
   try {
     if (intent === "chitchat" || intent === "contact") {
-      // Chitchat/contact — the model answers from conversational context and
-      // system-prompt rule 10 alone; no retrieval needed.
+      // Nothing to search for or cite; the baseline facts added below are enough.
     } else if (intent === "github") {
       if (useGithub) {
         emit({ type: "status", label: findingSourcesLabel(["github"]) });
@@ -190,10 +192,15 @@ export async function runChatPipeline(request: PipelineRequest, emit: (event: Pi
 
   emit({ type: "status", label: pick(PREPARING_RESPONSE_LABELS) });
 
-  const contextBlock = documents.map((doc) => `### ${doc.title}\n${doc.content}`).join("\n\n");
+  const baseline = await localFileSource.fetchDocuments();
+  const known = dedupeById([...documents, ...(usePortfolio ? baseline : baseline.filter((doc) => doc.id === "profile"))]);
+  const contextBlock = known.map((doc) => `### ${doc.title}\n${doc.content}`).join("\n\n");
   const profile = portfolio.getProfile();
   const messages: LLMMessage[] = [
-    { role: "system", content: buildSystemPrompt(profile, contextBlock, selectedSources) },
+    { role: "system", content: buildSystemPrompt(profile, contextBlock, selectedSources, {
+        employers: getExperience().map((entry) => entry.company),
+        projects: getProjects().map((project) => project.name),
+      }) },
     ...request.history.slice(-6),
     { role: "user", content: request.message },
   ];
@@ -208,7 +215,7 @@ export async function runChatPipeline(request: PipelineRequest, emit: (event: Pi
         attemptAnswer += tokenChunk;
         emit({ type: "token", value: tokenChunk });
       }
-      if (attemptAnswer.trim().length > 0) {
+      if (extractFollowUps(attemptAnswer).answer.trim().length > 0) {
         answer = attemptAnswer;
         break;
       }
@@ -226,13 +233,8 @@ export async function runChatPipeline(request: PipelineRequest, emit: (event: Pi
   const citableDocuments = documents.filter((doc) => !doc.title.toUpperCase().includes("PLACEHOLDER"));
   const sources = dedupeById(citableDocuments.map(toSourceReference)).slice(0, 8);
 
-  // Model may emit no visible tokens — never surface blank bubble.
-  const trimmedAnswer = answer.trim().length > 0
-    ? answer
-    : "Sorry, I wasn't able to put together an answer that time - please try asking again.";
-
   // Model ignores "no em dash" rule — enforce locally.
-  const finalAnswer = trimmedAnswer.replace(/—/g, "-");
+  const finalAnswer = answer.replace(/—/g, "-");
 
   // Extract AI-generated follow-up suggestions
   const { answer: cleanAnswer, followUps } = extractFollowUps(finalAnswer);
@@ -243,7 +245,7 @@ export async function runChatPipeline(request: PipelineRequest, emit: (event: Pi
     intent === "contact" ? [{ type: "show_contact_form", label: "Contact Sumanth" }] : undefined;
 
   logger.info({ intent, sources: selectedSources, documents: documents.length }, "Chat pipeline completed");
-  emit({ type: "done", data: { answer: cleanAnswer, sources, suggestions: followUps, widget, actions } });
+  emit({ type: "done", data: { answer: cleanAnswer || EMPTY_ANSWER, sources, suggestions: followUps, widget, actions } });
 }
 
 function dedupeById<T extends { id: string }>(items: T[]): T[] {
