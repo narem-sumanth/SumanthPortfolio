@@ -156,8 +156,8 @@ export function Workspace({
   }, [current]);
 
   const context = React.useMemo(
-    () => ({ project: route.view === "projects" ? route.item : undefined, ask }),
-    [route, ask],
+    () => ({ building, project: route.view === "projects" ? route.item : undefined, ask }),
+    [building, route, ask],
   );
 
   return (
@@ -246,7 +246,7 @@ export function Workspace({
       </div>
       {building && <BootScreen program={program} sources={sources} onDone={finishBuild} />}
       <noscript>
-        <style>{`.boot{display:none}.workspace{height:auto}.win-doc{display:flex!important;height:auto;margin-bottom:1rem}.win-terminal{display:none!important}.project-detail{display:block!important}`}</style>
+        <style>{`.boot,.pixel-cover{display:none}.workspace{height:auto}.win-doc{display:flex!important;height:auto;margin-bottom:1rem}.win-terminal{display:none!important}.project-detail{display:block!important}`}</style>
       </noscript>
     </WorkspaceContext.Provider>
   );

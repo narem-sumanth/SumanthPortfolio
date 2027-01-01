@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import type { Project } from "@/types";
-import { LinkButton } from "@/components/ui";
+import { LinkButton, PixelImage } from "@/components/ui";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 import { track } from "@/lib/analytics";
 import { shortName } from "@/lib/cross-reference";
@@ -12,6 +11,7 @@ import { Architecture } from "./architecture";
 import { Heading } from "./heading";
 
 function Detail({ project }: { project: Project }) {
+  const { building } = useWorkspace();
   const stars = project.githubMeta?.stars ?? 0;
   const external = { target: "_blank", rel: "noreferrer noopener" };
   return (
@@ -24,14 +24,13 @@ function Detail({ project }: { project: Project }) {
           {project.screenshots.map((shot, index) => (
             <li key={shot.src} className={cn(index === 0 && "sm:col-span-2")}>
               <a href={shot.src} {...external} className="group block">
-                {/* Already sized and compressed WebP, so there is nothing for the optimizer to do. */}
-                <Image
+                <PixelImage
                   src={shot.src}
                   width={shot.width}
                   height={shot.height}
                   alt=""
-                  unoptimized
-                  className="h-auto w-full border-2 border-frame shadow-key"
+                  paused={building}
+                  className="border-2 border-frame shadow-key"
                 />
                 <span className="mt-3 block text-sm group-hover:underline group-hover:underline-offset-4">{shot.caption}</span>
               </a>
